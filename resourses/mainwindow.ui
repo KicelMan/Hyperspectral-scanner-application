@@ -14,13 +14,29 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
+   <widget class="QLabel" name="label">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>60</y>
+      <width>441</width>
+      <height>301</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>TextLabel</string>
+    </property>
+    <property name="scaledContents">
+     <bool>false</bool>
+    </property>
+   </widget>
    <widget class="QPushButton" name="pushButton">
     <property name="geometry">
      <rect>
-      <x>350</x>
-      <y>260</y>
-      <width>75</width>
-      <height>24</height>
+      <x>30</x>
+      <y>400</y>
+      <width>91</width>
+      <height>31</height>
      </rect>
     </property>
     <property name="text">
@@ -30,10 +46,10 @@
    <widget class="QPushButton" name="pushButton_2">
     <property name="geometry">
      <rect>
-      <x>280</x>
-      <y>100</y>
-      <width>75</width>
-      <height>24</height>
+      <x>130</x>
+      <y>400</y>
+      <width>91</width>
+      <height>31</height>
      </rect>
     </property>
     <property name="text">
@@ -43,10 +59,10 @@
    <widget class="QPushButton" name="pushButton_3">
     <property name="geometry">
      <rect>
-      <x>110</x>
-      <y>330</y>
-      <width>75</width>
-      <height>24</height>
+      <x>130</x>
+      <y>430</y>
+      <width>91</width>
+      <height>31</height>
      </rect>
     </property>
     <property name="text">
@@ -56,10 +72,10 @@
    <widget class="QPushButton" name="pushButton_4">
     <property name="geometry">
      <rect>
-      <x>620</x>
-      <y>160</y>
-      <width>75</width>
-      <height>24</height>
+      <x>30</x>
+      <y>430</y>
+      <width>91</width>
+      <height>31</height>
      </rect>
     </property>
     <property name="text">
@@ -69,10 +85,10 @@
    <widget class="QPushButton" name="pushButton_5">
     <property name="geometry">
      <rect>
-      <x>160</x>
-      <y>120</y>
-      <width>75</width>
-      <height>24</height>
+      <x>130</x>
+      <y>460</y>
+      <width>91</width>
+      <height>31</height>
      </rect>
     </property>
     <property name="text">
@@ -82,10 +98,10 @@
    <widget class="QPushButton" name="pushButton_6">
     <property name="geometry">
      <rect>
-      <x>190</x>
-      <y>200</y>
-      <width>75</width>
-      <height>24</height>
+      <x>30</x>
+      <y>460</y>
+      <width>91</width>
+      <height>31</height>
      </rect>
     </property>
     <property name="text">
