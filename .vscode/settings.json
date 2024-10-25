@@ -4,6 +4,12 @@
         "qmainwindow": "cpp",
         "qabstractbutton": "cpp",
         "qvariant": "cpp",
-        "qdialog": "cpp"
+        "qdialog": "cpp",
+        "exception": "cpp",
+        "qmessagebox": "cpp",
+        "qstring": "cpp",
+        "qcombobox": "cpp",
+        "xstring": "cpp",
+        "filesystem": "cpp"
     }
 }
