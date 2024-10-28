@@ -53,13 +53,14 @@ class MainWindow : public QMainWindow {
 public:
     explicit MainWindow(QWidget *parent = nullptr);  // Конструктор
     ~MainWindow();  // Деструктор
+    void saveImageToResources(const cv::Mat& image, const std::string& filename) ;
+
 
 private slots:
     void updateCameraList();  // Слот для обновления списка камер
     void onConnectButtonClicked();  // Слот для подключения камеры
     void onDisconnectButtonClicked();  // Слот для отключения камеры
         void onCaptureButtonClicked();  // Слот для захвата фотографии
-
 
 private:
     Ui::MainWindow *ui;  // Интерфейс пользователя

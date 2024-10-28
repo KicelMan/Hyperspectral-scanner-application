@@ -1,35 +1,42 @@
-// logger.cpp
 #include "logger.h"
+#include <iostream>
+#include <filesystem>
 
-/**
- * Constructor for Logger class.
- * If logger with name "multi_sink" does not exist, it creates new one with two sinks:
- * stdout_color_sink_mt and basic_file_sink_mt with name "logs/app.log".
- * Then it prints a separating line with dashes, and sets pattern for logging messages.
- * Pattern is: "%d.%m.%Y %H:%M:%S.%e] [%^%l%$] %v"
- */
-Logger::Logger() {
-    // init();
-    logger = spdlog::get("multi_sink");
-    if (!logger) {
-        logger = spdlog::create<spdlog::sinks::stdout_color_sink_mt>("multi_sink");
-        logger->sinks().push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("logs/app.log", false));
+void setupLogger() {
+   try {
+        // Проверяем и создаем папку для логов
+        if (!std::filesystem::exists("logs")) {
+            std::filesystem::create_directory("logs");
+        }
+
+        try {
+        
+        // Создаем sink для вывода в консоль с цветами
+        auto console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+        console_sink->set_level(spdlog::level::info);  // Уровень для консоли - info
+        console_sink->set_pattern("[%^%l%$] %v");      // Устанавливаем формат лога
+
+        // Создаем sink для вывода в файл
+        auto file_sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("logs/app.log", true);
+        file_sink->set_level(spdlog::level::trace);    // Уровень для файла - trace (записывает все)
+        file_sink->set_pattern("[%Y-%m-%d %H:%M:%S] [%l] %v");
+
+        // Объединяем оба sink'а в один логгер
+        std::vector<spdlog::sink_ptr> sinks{console_sink, file_sink};
+        auto logger = std::make_shared<spdlog::logger>("multi_sink", sinks.begin(), sinks.end());
+
+        // Устанавливаем глобальный логгер и уровень логирования
+        spdlog::set_default_logger(logger);
+        spdlog::set_level(spdlog::level::trace);  // Глобальный уровень логирования
+        spdlog::flush_on(spdlog::level::info);    // Автоматически сбрасывать логи уровня info и выше
+
+        spdlog::info("Logger initialized. Logging to console and 'logs/app.log'.");
+    } catch (const spdlog::spdlog_ex& ex) {
+        std::cerr << "Log initialization failed: " << ex.what() << std::endl;
     }
-
-    logger->set_pattern("%v");
-    auto print_dashes = [](int count) {
-        return std::string(count, '-');
-    };
-    int num_dashes = 500;
-    logger->info(print_dashes(num_dashes));
-
-    logger->set_pattern("[%d.%m.%Y %H:%M:%S.%e] [%^%l%$] %v");
+    } catch (const std::exception& e) {
+        std::cerr << "Failed to create log directory: " << e.what() << std::endl;
+    }
 }
 
-/**
- * Destructor for Logger class.
- * Shutdowns spdlog.
- */
-Logger::~Logger() {
-    spdlog::shutdown();
-}
+

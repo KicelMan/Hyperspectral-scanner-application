@@ -17,33 +17,33 @@
    <widget class="QPushButton" name="connectButton">
     <property name="geometry">
      <rect>
-      <x>110</x>
-      <y>50</y>
-      <width>75</width>
-      <height>24</height>
+      <x>84</x>
+      <y>60</y>
+      <width>111</width>
+      <height>21</height>
      </rect>
     </property>
     <property name="text">
-     <string>PushButton</string>
+     <string>Connect</string>
     </property>
    </widget>
    <widget class="QPushButton" name="disconnectButton">
     <property name="geometry">
      <rect>
-      <x>190</x>
-      <y>50</y>
-      <width>75</width>
-      <height>24</height>
+      <x>200</x>
+      <y>60</y>
+      <width>121</width>
+      <height>21</height>
      </rect>
     </property>
     <property name="text">
-     <string>PushButton</string>
+     <string>Disconnect</string>
     </property>
    </widget>
    <widget class="QComboBox" name="cameraComboBox">
     <property name="geometry">
      <rect>
-      <x>110</x>
+      <x>120</x>
       <y>10</y>
       <width>221</width>
       <height>31</height>
@@ -55,67 +55,73 @@
      <rect>
       <x>20</x>
       <y>10</y>
-      <width>75</width>
+      <width>91</width>
       <height>24</height>
      </rect>
     </property>
     <property name="text">
-     <string>PushButton</string>
-    </property>
-   </widget>
-   <widget class="QLabel" name="photoLabel">
-    <property name="geometry">
-     <rect>
-      <x>110</x>
-      <y>210</y>
-      <width>401</width>
-      <height>311</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>TextLabel</string>
-    </property>
-    <property name="scaledContents">
-     <bool>false</bool>
+     <string>Find Cameras</string>
     </property>
    </widget>
    <widget class="QPushButton" name="captureButton">
     <property name="geometry">
      <rect>
-      <x>80</x>
-      <y>590</y>
-      <width>221</width>
-      <height>71</height>
+      <x>20</x>
+      <y>610</y>
+      <width>141</width>
+      <height>61</height>
      </rect>
     </property>
     <property name="text">
-     <string>PushButton</string>
+     <string>Shot One</string>
     </property>
    </widget>
    <widget class="QPushButton" name="startVideoButton">
     <property name="geometry">
      <rect>
-      <x>390</x>
-      <y>620</y>
-      <width>75</width>
-      <height>24</height>
+      <x>160</x>
+      <y>610</y>
+      <width>131</width>
+      <height>61</height>
      </rect>
     </property>
     <property name="text">
-     <string>PushButton</string>
+     <string>Start Aquisition</string>
     </property>
    </widget>
    <widget class="QPushButton" name="stopButton">
     <property name="geometry">
      <rect>
-      <x>570</x>
+      <x>290</x>
       <y>610</y>
-      <width>75</width>
-      <height>24</height>
+      <width>141</width>
+      <height>61</height>
      </rect>
     </property>
     <property name="text">
-     <string>stopButton</string>
+     <string>Stop Capturing</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="photoLabel">
+    <property name="geometry">
+     <rect>
+      <x>20</x>
+      <y>100</y>
+      <width>411</width>
+      <height>491</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+    <property name="pixmap">
+     <pixmap>C:/Users/TVlab1/Desktop/Channel_2.bmp</pixmap>
+    </property>
+    <property name="scaledContents">
+     <bool>true</bool>
+    </property>
+    <property name="wordWrap">
+     <bool>true</bool>
     </property>
    </widget>
   </widget>

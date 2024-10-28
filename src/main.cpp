@@ -2,6 +2,9 @@
 #include "mainwindow.h"  // Подключение главного окна
 #include "configer.h"
 #include "logger.h"
+
+
+
 int main(int argc, char *argv[]) {
 
 setlocale(LC_ALL, "Russian");
@@ -12,11 +15,11 @@ setlocale(LC_ALL, "Russian");
     if (!fs::exists(resources_folder)) {
         fs::create_directories(resources_folder);
     }
-      if (!fs::exists(log_folder)) {
-        fs::create_directories(log_folder);
-    }
-    Logger logger;
-    logger.info("Programm Initialized");
+    //   if (!fs::exists(log_folder)) {
+    //     fs::create_directories(log_folder);
+    // }
+
+    setupLogger();
 
     std::string json_file_path = resources_folder + "/config.json"; 
     json_init(json_file_path);

@@ -5,6 +5,8 @@
 #include <opencv2/opencv.hpp>
 #include <vector>
 #include <string>
+#include <GenApi/GenApi.h>
+
 
 using namespace Pylon;
 using namespace cv;
@@ -22,6 +24,7 @@ public:
     bool connectToCamera(const string& cameraName);  // Подключение к камере
     void disconnectCamera();  // Отключение камеры
     bool isConnected() const;  // Проверка подключения
+void setMono12Format();
 
 
 cv::Mat captureImage();  // Метод для захвата изображения
