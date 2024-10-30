@@ -5,32 +5,26 @@
 #include <opencv2/opencv.hpp>
 #include <vector>
 #include <string>
-#include <GenApi/GenApi.h>
-
+#include <QImage>
+#include "logger.h"  // Включаем логгер
 
 using namespace Pylon;
-using namespace cv;
-using namespace std;
-
 
 class CameraGUI {
 public:
-    CameraGUI();  // Конструктор
-    ~CameraGUI(); // Деструктор
+    CameraGUI();
+    ~CameraGUI();
 
-
-
-    vector<string> detectCameras();  // Обнаружение камер
-    bool connectToCamera(const string& cameraName);  // Подключение к камере
-    void disconnectCamera();  // Отключение камеры
-    bool isConnected() const;  // Проверка подключения
-void setMono12Format();
-
-
-cv::Mat captureImage();  // Метод для захвата изображения
-
+    bool isConnected() const;
+    std::vector<std::string> detectCameras();
+    bool connectToCamera(const std::string& cameraName);
+    void disconnectCamera();
+    cv::Mat captureImage();
+    
 
 private:
+    void setMono8Format();
+
     CInstantCamera camera;
     bool connected;
 };

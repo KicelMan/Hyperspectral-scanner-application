@@ -1,70 +1,35 @@
-// #ifndef MAINWINDOW_H
-// #define MAINWINDOW_H
-
-// #include <QMainWindow>   // Подключение базового класса QMainWindow
-// //#include "ui_mainwindow.h"  // Подключение сгенерированного UI-файла
-
-
-// #include "CameraGUI.h"
-
-
-// namespace Ui {
-// class MainWindow;
-// }
-
-// class MainWindow : public QMainWindow {
-//     Q_OBJECT
-
-// public:
-//     explicit MainWindow(QWidget *parent = nullptr);  // Конструктор
-//     ~MainWindow();  // Деструктор
-
-// protected:
-//     void enterEvent(QEvent *event) override;  // Переопределение enterEvent для обновления списка
-
-//    private slots:
-//     void onConnectButtonClicked();
-//     void onDisconnectButtonClicked();
-//     void updateCameraList();
-   
-
-
-
-// private:
-//     Ui::MainWindow *ui;  // Указатель на UI
-//     CameraGUI *camera;  // Указатель на объект камеры
-
-// };
-
-// #endif // MAINWINDOW_H
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "CameraGUI.h"  // Подключаем класс для работы с камерой
+#include "CameraGUI.h"
+#include "logger.h"  // Включаем логгер
+#include <thread>
 
-QT_BEGIN_NAMESPACE
-namespace Ui { class MainWindow; }
-QT_END_NAMESPACE
+
+namespace Ui {
+class MainWindow;
+}
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget *parent = nullptr);  // Конструктор
-    ~MainWindow();  // Деструктор
-    void saveImageToResources(const cv::Mat& image, const std::string& filename) ;
-
+    explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow();
 
 private slots:
-    void updateCameraList();  // Слот для обновления списка камер
-    void onConnectButtonClicked();  // Слот для подключения камеры
-    void onDisconnectButtonClicked();  // Слот для отключения камеры
-        void onCaptureButtonClicked();  // Слот для захвата фотографии
+    void onCaptureButtonClicked();
+    void onConnectButtonClicked();
+    void onDisconnectButtonClicked();
+    void updateCameraList();
 
 private:
-    Ui::MainWindow *ui;  // Интерфейс пользователя
-    CameraGUI *camera;  // Объект для управления камерой
+    Ui::MainWindow* ui;
+    CameraGUI cameraGUI;
+    QImage matToQImage(const cv::Mat& mat);  // Прототип метода преобразования
+    QPixmap MatToPixmap(cv::Mat src);
+    void updateLabelWithImage(const cv::Mat& mat);
 };
 
 #endif // MAINWINDOW_H

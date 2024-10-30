@@ -1,106 +1,126 @@
-#include "mainwindow.h"
+#include "MainWindow.h"
 #include "ui_mainwindow.h"
-#include <QMessageBox>
-#include <QPixmap>
-#include <QImage>
-#include <iostream>
-#include "logger.h"
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent), ui(new Ui::MainWindow), camera(new CameraGUI) {
+MainWindow::MainWindow(QWidget* parent)
+    : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
+    spdlog::info("MainWindow initialized.");
 
-    ui->photoLabel->setAlignment(Qt::AlignCenter);
-    ui->photoLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+    // Заполняем список доступных камер при запуске
+    updateCameraList();
 
-    connect(ui->updateCameraButton, &QPushButton::clicked, this, &MainWindow::updateCameraList);
     connect(ui->connectButton, &QPushButton::clicked, this, &MainWindow::onConnectButtonClicked);
     connect(ui->disconnectButton, &QPushButton::clicked, this, &MainWindow::onDisconnectButtonClicked);
     connect(ui->captureButton, &QPushButton::clicked, this, &MainWindow::onCaptureButtonClicked);
 }
 
 MainWindow::~MainWindow() {
-    delete camera;
     delete ui;
+    spdlog::info("MainWindow destroyed.");
 }
 
 void MainWindow::updateCameraList() {
-    spdlog::info("Updating camera list...");
+    auto cameras = cameraGUI.detectCameras();
     ui->cameraComboBox->clear();
-
-    auto cameraList = camera->detectCameras();
-    if (cameraList.empty()) {
-        spdlog::warn("No cameras available for display.");
-    } else {
-        for (const auto& cameraName : cameraList) {
-            ui->cameraComboBox->addItem(QString::fromStdString(cameraName));
-        }
-        spdlog::info("Camera list updated.");
+    for (const auto& camera : cameras) {
+        ui->cameraComboBox->addItem(QString::fromStdString(camera));
     }
+    spdlog::info("Camera list updated with {} cameras.", cameras.size());
 }
 
 void MainWindow::onConnectButtonClicked() {
-    spdlog::info("Connecting to a camera...");
-    std::string selectedCamera = ui->cameraComboBox->currentText().toStdString();
-
-    if (selectedCamera.empty()) {
-        spdlog::warn("No camera selected.");
-        QMessageBox::warning(this, "Error", "Select a camera to connect.");
-        return;
-    }
-
-    if (camera->connectToCamera(selectedCamera)) {
-        spdlog::info("Camera connected successfully.");
-      //  QMessageBox::information(this, "Success", "Camera connected successfully.");
+    QString selectedCamera = ui->cameraComboBox->currentText();
+    if (cameraGUI.connectToCamera(selectedCamera.toStdString())) {
+        spdlog::info("Connected to camera: {}", selectedCamera.toStdString());
     } else {
-        spdlog::warn("Failed to connect to the camera.");
-        QMessageBox::warning(this, "Error", "Failed to connect to the camera.");
+        spdlog::warn("Failed to connect to camera: {}", selectedCamera.toStdString());
     }
 }
 
 void MainWindow::onDisconnectButtonClicked() {
-    spdlog::info("Disconnecting from a camera...");
-    camera->disconnectCamera();
-    spdlog::info("Camera disconnected successfully.");
-   // QMessageBox::information(this, "Success", "Camera disconnected successfully.");
+    cameraGUI.disconnectCamera();
+    spdlog::info("Camera disconnected.");
 }
+
 
 void MainWindow::onCaptureButtonClicked() {
-    spdlog::info("Capturing an image from a camera...");
-    if (!camera->isConnected()) {
-        spdlog::warn("Camera is not connected.");
-        QMessageBox::warning(this, "Error", "Camera is not connected.");
+    spdlog::info("Capturing image...");
+     std::thread([this]() {
+    ui->photoLabel->setPixmap(QPixmap());
+
+    if (!cameraGUI.isConnected()) {
+        spdlog::warn("Camera is not connected. Capture is not possible.");
         return;
     }
 
-    cv::Mat frame = camera->captureImage();
-    if (frame.empty()) {
-        spdlog::warn("Failed to capture image.");
-        QMessageBox::warning(this, "Error", "Failed to capture image.");
+    cv::Mat capturedImage = cameraGUI.captureImage();
+    if (capturedImage.empty()) {
+        spdlog::error("Error: Image capture failed.");
         return;
     }
-saveImageToResources(frame,"image.png");
-    QImage qimg(frame.data, frame.cols, frame.rows, frame.step, QImage::Format_MonoLSB);
-    QPixmap pixmap = QPixmap::fromImage(qimg);
+    updateLabelWithImage(capturedImage);
+    spdlog::info("Image successfully updated in QLabel.");
+}).detach();
 
-    ui->photoLabel->setPixmap(pixmap.scaled(ui->photoLabel->size(), Qt::KeepAspectRatio));
 }
 
 
-void MainWindow::saveImageToResources(const cv::Mat& image, const std::string& filename) {
-    try {
-        // Создаем путь к папке resources
-        std::string resourcesFolder = "./resources/";
-        // Путь к файлу, который будет сохранен
-        std::string filePath = resourcesFolder + filename;
+QPixmap MainWindow::MatToPixmap(cv::Mat src)
+{
+    QImage::Format format=QImage::Format_Grayscale8;
+    int bpp=src.channels();
+    if(bpp==3)format=QImage::Format_RGB888;
+    QImage img(src.cols,src.rows,format);
+    uchar *sptr,*dptr;
+    int linesize=src.cols*bpp;
+    for(int y=0;y<src.rows;y++){
+        sptr=src.ptr(y);
+        dptr=img.scanLine(y);
+        memcpy(dptr,sptr,linesize);
+    }
+    if(bpp==3)return QPixmap::fromImage(img.rgbSwapped());
+    return QPixmap::fromImage(img);
+}
 
-        // Сохраняем изображение
-        if (cv::imwrite(filePath, image)) {
-            spdlog::info("Image saved successfully to {}", filePath);
-        } else {
-            spdlog::error("Failed to save image to {}", filePath);
-        }
-    } catch (const std::exception& e) {
-        spdlog::error("Exception occurred while saving image: {}", e.what());
+
+// QImage MainWindow::matToQImage(const cv::Mat& mat) {
+//     // Проверяем тип изображения
+//     if (mat.type() == CV_8UC1) {  // Черно-белое изображение
+//         QImage image(mat.cols, mat.rows, QImage::Format_Grayscale8);
+//         for (int y = 0; y < mat.rows; ++y) {
+//             const uchar* rowData = mat.ptr<uchar>(y);
+//             uchar* imageData = image.scanLine(y);
+//             std::memcpy(imageData, rowData, mat.cols);
+//         }
+//         return image;
+//     } 
+//     else if (mat.type() == CV_8UC3) {  // Цветное изображение
+//         QImage image(mat.data, mat.cols, mat.rows, static_cast<int>(mat.step), QImage::Format_RGB888);
+//         return image.rgbSwapped();  // Меняем порядок цветов с BGR на RGB
+//     } 
+//     else if (mat.type() == CV_8UC4) {  // Изображение с альфа-каналом
+//         QImage image(mat.data, mat.cols, mat.rows, static_cast<int>(mat.step), QImage::Format_ARGB32);
+//         return image;
+//     } 
+//     else {
+//         spdlog::warn("Неизвестный формат изображения");
+//         return QImage();  // Возвращаем пустое изображение в случае ошибки
+//     }
+// }
+
+void MainWindow::updateLabelWithImage(const cv::Mat& mat) {
+
+    QPixmap image = MatToPixmap(mat);
+    // QImage image = matToQImage(mat);  // Преобразуем Mat в QImage
+   
+    if (!image.isNull()) {
+        
+                QMetaObject::invokeMethod(this, [this, image]() {
+ int w = ui->photoLabel->width();
+    int h = ui->photoLabel->height();
+ui->photoLabel->setPixmap(image.scaled(w, h, Qt::KeepAspectRatio));});
+        // ui->photoLabel->setScaledContents(true);  // Масштабируем изображение для корректного отображения
+    } else {
+        spdlog::error("Ошибка преобразования изображения в QImage.");
     }
 }
