@@ -35,6 +35,8 @@ FetchContent_MakeAvailable(spdlog)
 
 # Подключение Qt и OpenCV
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS SerialPort)
+
 find_package(OpenCV REQUIRED)
 
 # Указание исходников и UI файлов (теперь mainwindow.ui находится в resources/)
@@ -89,6 +91,7 @@ ${PYLON_ROOT}/lib/x64
 # Линковка с Pylon, OpenCV и Qt
 target_link_libraries(${PROJECT_NAME}  PRIVATE
     Qt6::Widgets
+    Qt6::SerialPort
     ${OpenCV_LIBS}
     GCBase_MD_VC141_v3_1_Basler_pylon
     GenApi_MD_VC141_v3_1_Basler_pylon

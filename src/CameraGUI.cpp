@@ -67,67 +67,64 @@ void CameraGUI::disconnectCamera() {
     }
 }
 
-// cv::Mat CameraGUI::captureImage() {
-//   // Проверяем,是否 камера уже запущена
-//   if (!camera.IsGrabbing()) {
-//     // Если нет, запускаем камеру
-//     camera.StartGrabbing();
-//   }
-
-//   // Создаем указатель на результат захвата
-//   CGrabResultPtr ptrGrabResult;
-
-//   // Выполняем захват изображения с таймаутом 5 секунд
-//   camera.RetrieveResult(100, ptrGrabResult, TimeoutHandling_ThrowException);
-
-//   // Проверяем, успешно ли захватили изображение
-//   if (ptrGrabResult->GrabSucceeded()) {
-//     // Если да, создаем cv::Mat с корректными параметрами для изображения
-//     cv::Mat image(ptrGrabResult->GetHeight(),
-//                   ptrGrabResult->GetWidth(),
-//                   CV_8UC1, // Mono8 формат
-//                   ptrGrabResult->GetBuffer());
-
-//     // Копируем данные для корректной обработки (если требуется)
-//     return image.clone();
-//   } else {
-//     // Если нет, выводим ошибку и возвращаем пустой кадр
-//     spdlog::error("Ошибка захвата, что то не так");
-//     return cv::Mat();
-//   }
-// }
-
-
 cv::Mat CameraGUI::captureImage() {
-    // Проверяем, захватывает ли камера кадры
     if (!camera.IsGrabbing()) {
-        camera.StartGrabbing(1);  // Захватываем только один кадр
+        camera.StartGrabbing(1);  // Захватываем один кадр
     }
 
-    // Указатель на результат захвата
     CGrabResultPtr ptrGrabResult;
-
-    // Выполняем захват изображения с таймаутом 5 секунд
     camera.RetrieveResult(5000, ptrGrabResult, TimeoutHandling_ThrowException);
 
-    // Проверяем успешность захвата
     if (ptrGrabResult->GrabSucceeded()) {
-        spdlog::info("Захват изображения успешно выполнен. Размер: {}x{}",
-                     ptrGrabResult->GetWidth(), ptrGrabResult->GetHeight());
-
-        // Создаем cv::Mat с корректными параметрами для изображения
         cv::Mat image(ptrGrabResult->GetHeight(),
                       ptrGrabResult->GetWidth(),
-                      CV_8UC1,  // Формат Mono8
+                      CV_8UC1,
                       ptrGrabResult->GetBuffer());
-
-        // Останавливаем захват после получения одного кадра
         camera.StopGrabbing();
-
-        return image.clone();  // Возвращаем копию изображения
+        return image.clone();
     } else {
- std::string errorMessage = ptrGrabResult->GetErrorDescription().c_str();
-        spdlog::error("Ошибка захвата: {}", errorMessage);
-                return cv::Mat();  // Возвращаем пустое изображение при ошибке
+        std::string errorMessage = ptrGrabResult->GetErrorDescription().c_str();
+        spdlog::error("Capture error: {}", errorMessage);
+        return cv::Mat();
+    }
+}
+
+void CameraGUI::startGrabbing() {
+    if (!camera.IsGrabbing()) {
+        camera.StartGrabbing(Pylon::GrabStrategy_LatestImageOnly);
+        spdlog::info("Camera started grabbing.");
+    }
+}
+
+void CameraGUI::stopGrabbing() {
+    if (camera.IsGrabbing()) {
+        camera.StopGrabbing();
+        spdlog::info("Camera stopped grabbing.");
+    }
+}
+
+bool CameraGUI::isGrabbing() const {
+    return camera.IsGrabbing();
+}
+
+cv::Mat CameraGUI::retrieveImage() {
+    if (!camera.IsGrabbing()) {
+        spdlog::warn("Camera is not grabbing. Cannot retrieve image.");
+        return cv::Mat();
+    }
+
+    CGrabResultPtr ptrGrabResult;
+    camera.RetrieveResult(5000, ptrGrabResult, TimeoutHandling_ThrowException);
+
+    if (ptrGrabResult->GrabSucceeded()) {
+        cv::Mat image(ptrGrabResult->GetHeight(),
+                      ptrGrabResult->GetWidth(),
+                      CV_8UC1,
+                      ptrGrabResult->GetBuffer());
+        return image.clone();
+    } else {
+        std::string errorMessage = ptrGrabResult->GetErrorDescription().c_str();
+        spdlog::error("Capture error: {}", errorMessage);
+        return cv::Mat();
     }
 }

@@ -6,7 +6,7 @@
 #include <vector>
 #include <string>
 #include <QImage>
-#include "logger.h"  // Включаем логгер
+#include "logger.h"
 
 using namespace Pylon;
 
@@ -20,7 +20,11 @@ public:
     bool connectToCamera(const std::string& cameraName);
     void disconnectCamera();
     cv::Mat captureImage();
-    
+
+    void startGrabbing();
+    void stopGrabbing();
+    bool isGrabbing() const;
+    cv::Mat retrieveImage();
 
 private:
     void setMono8Format();

@@ -2,19 +2,63 @@
 #include "ui_mainwindow.h"
 
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent), ui(new Ui::MainWindow) {
+    : QMainWindow(parent), ui(new Ui::MainWindow),serialPort(new QSerialPort(this)){
     ui->setupUi(this);
     spdlog::info("MainWindow initialized.");
 
     // Заполняем список доступных камер при запуске
     updateCameraList();
 
+//Получение изображений
     connect(ui->connectButton, &QPushButton::clicked, this, &MainWindow::onConnectButtonClicked);
     connect(ui->disconnectButton, &QPushButton::clicked, this, &MainWindow::onDisconnectButtonClicked);
     connect(ui->captureButton, &QPushButton::clicked, this, &MainWindow::onCaptureButtonClicked);
+    connect(ui->startVideoButton, &QPushButton::clicked, this, &MainWindow::onStartVideoButtonClicked);
+    connect(ui->stopButton, &QPushButton::clicked, this, &MainWindow::onStopButtonClicked);
+
+
+//Работа с последовательным портом
+     connect(ui->connectSerialPortButton, &QPushButton::clicked, this, &MainWindow::onConnectSerialPortClicked);
+    connect(ui->disconnectSerialPortButton, &QPushButton::clicked, this, &MainWindow::onDisconnectSerialPortClicked);
+    connect(ui->turnOnButton, &QPushButton::clicked, this, &MainWindow::onTurnOnButtonClicked);
+    connect(ui->turnOffButton, &QPushButton::clicked, this, &MainWindow::onTurnOffButtonClicked);
+    connect(ui->updateSerialPortsButton, &QPushButton::clicked, this, &MainWindow::populateSerialPortList);
+
+channelRadioButtons = {
+    ui->radioButton_1,
+    ui->radioButton_2,
+    ui->radioButton_3,
+    ui->radioButton_4,
+    ui->radioButton_5,
+    ui->radioButton_6,
+    ui->radioButton_7,
+    ui->radioButton_8,
+    ui->radioButton_9,
+    ui->radioButton_10,
+    ui->radioButton_11,
+    ui->radioButton_12,
+    ui->radioButton_13,
+    ui->radioButton_14,
+    ui->radioButton_15,
+    ui->radioButton_16,
+    ui->radioButton_17,
+    ui->radioButton_18,
+    ui->radioButton_19,
+    ui->radioButton_20
+};
+
 }
 
 MainWindow::~MainWindow() {
+    isCapturingVideo = false;
+    if (videoCaptureThread.joinable()) {
+        videoCaptureThread.join();
+    }
+
+    if (serialPort->isOpen()) {
+        serialPort->close();
+    }
+
     delete ui;
     spdlog::info("MainWindow destroyed.");
 }
@@ -42,85 +86,178 @@ void MainWindow::onDisconnectButtonClicked() {
     spdlog::info("Camera disconnected.");
 }
 
-
 void MainWindow::onCaptureButtonClicked() {
+    if (isCapturingVideo) {
+        spdlog::warn("Video capture is running. Please stop it before capturing a single image.");
+        return;
+    }
+
     spdlog::info("Capturing image...");
-     std::thread([this]() {
-    ui->photoLabel->setPixmap(QPixmap());
+    std::thread([this]() {
+        if (!cameraGUI.isConnected()) {
+            spdlog::warn("Camera is not connected. Capture is not possible.");
+            return;
+        }
 
-    if (!cameraGUI.isConnected()) {
-        spdlog::warn("Camera is not connected. Capture is not possible.");
-        return;
-    }
-
-    cv::Mat capturedImage = cameraGUI.captureImage();
-    if (capturedImage.empty()) {
-        spdlog::error("Error: Image capture failed.");
-        return;
-    }
-    updateLabelWithImage(capturedImage);
-    spdlog::info("Image successfully updated in QLabel.");
-}).detach();
-
+        cv::Mat capturedImage = cameraGUI.captureImage();
+        if (capturedImage.empty()) {
+            spdlog::error("Error: Image capture failed.");
+            return;
+        }
+        updateLabelWithImage(capturedImage);
+        spdlog::info("Image successfully updated in QLabel.");
+    }).detach();
 }
 
-
-QPixmap MainWindow::MatToPixmap(cv::Mat src)
-{
-    QImage::Format format=QImage::Format_Grayscale8;
-    int bpp=src.channels();
-    if(bpp==3)format=QImage::Format_RGB888;
-    QImage img(src.cols,src.rows,format);
-    uchar *sptr,*dptr;
-    int linesize=src.cols*bpp;
-    for(int y=0;y<src.rows;y++){
-        sptr=src.ptr(y);
-        dptr=img.scanLine(y);
-        memcpy(dptr,sptr,linesize);
+void MainWindow::onStartVideoButtonClicked() {
+    if (isCapturingVideo) {
+        spdlog::info("Video capture is already running.");
+        return;
     }
-    if(bpp==3)return QPixmap::fromImage(img.rgbSwapped());
+    if (!cameraGUI.isConnected()) {
+        spdlog::warn("Camera is not connected. Cannot start video capture.");
+        return;
+    }
+    isCapturingVideo = true;
+    cameraGUI.startGrabbing();
+
+    videoCaptureThread = std::thread([this]() {
+        while (isCapturingVideo) {
+            cv::Mat frame = cameraGUI.retrieveImage();
+            if (frame.empty()) {
+                spdlog::error("Failed to capture frame.");
+                continue;
+            }
+            updateLabelWithImage(frame);
+            std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        }
+        cameraGUI.stopGrabbing();
+    });
+}
+
+void MainWindow::onStopButtonClicked() {
+    if (!isCapturingVideo) {
+        spdlog::info("Video capture is not running.");
+        return;
+    }
+    isCapturingVideo = false;
+    if (videoCaptureThread.joinable()) {
+        videoCaptureThread.join();
+    }
+    spdlog::info("Video capture stopped.");
+}
+
+void MainWindow::updateLabelWithImage(const cv::Mat& mat) {
+    QPixmap image = MatToPixmap(mat);
+    if (!image.isNull()) {
+        QMetaObject::invokeMethod(this, [this, image]() {
+            int w = ui->photoLabel->width();
+            int h = ui->photoLabel->height();
+            ui->photoLabel->setPixmap(image.scaled(w, h, Qt::KeepAspectRatio));
+        }, Qt::QueuedConnection);
+    } else {
+        spdlog::error("Error converting image to QPixmap.");
+    }
+}
+
+QPixmap MainWindow::MatToPixmap(cv::Mat src) {
+    QImage::Format format = QImage::Format_Grayscale8;
+    int bpp = src.channels();
+    if (bpp == 3)
+        format = QImage::Format_RGB888;
+    QImage img(src.data, src.cols, src.rows, static_cast<int>(src.step), format);
+    if (bpp == 3)
+        return QPixmap::fromImage(img.rgbSwapped());
     return QPixmap::fromImage(img);
 }
 
+void MainWindow::closeEvent(QCloseEvent* event) {
+    onStopButtonClicked();  // Останавливаем захват видео, если он запущен
+    QMainWindow::closeEvent(event);
+}
 
-// QImage MainWindow::matToQImage(const cv::Mat& mat) {
-//     // Проверяем тип изображения
-//     if (mat.type() == CV_8UC1) {  // Черно-белое изображение
-//         QImage image(mat.cols, mat.rows, QImage::Format_Grayscale8);
-//         for (int y = 0; y < mat.rows; ++y) {
-//             const uchar* rowData = mat.ptr<uchar>(y);
-//             uchar* imageData = image.scanLine(y);
-//             std::memcpy(imageData, rowData, mat.cols);
-//         }
-//         return image;
-//     } 
-//     else if (mat.type() == CV_8UC3) {  // Цветное изображение
-//         QImage image(mat.data, mat.cols, mat.rows, static_cast<int>(mat.step), QImage::Format_RGB888);
-//         return image.rgbSwapped();  // Меняем порядок цветов с BGR на RGB
-//     } 
-//     else if (mat.type() == CV_8UC4) {  // Изображение с альфа-каналом
-//         QImage image(mat.data, mat.cols, mat.rows, static_cast<int>(mat.step), QImage::Format_ARGB32);
-//         return image;
-//     } 
-//     else {
-//         spdlog::warn("Неизвестный формат изображения");
-//         return QImage();  // Возвращаем пустое изображение в случае ошибки
-//     }
-// }
 
-void MainWindow::updateLabelWithImage(const cv::Mat& mat) {
 
-    QPixmap image = MatToPixmap(mat);
-    // QImage image = matToQImage(mat);  // Преобразуем Mat в QImage
-   
-    if (!image.isNull()) {
-        
-                QMetaObject::invokeMethod(this, [this, image]() {
- int w = ui->photoLabel->width();
-    int h = ui->photoLabel->height();
-ui->photoLabel->setPixmap(image.scaled(w, h, Qt::KeepAspectRatio));});
-        // ui->photoLabel->setScaledContents(true);  // Масштабируем изображение для корректного отображения
+
+
+void MainWindow::onUpdateSerialPortsClicked() {
+    populateSerialPortList();
+}
+
+
+void MainWindow::populateSerialPortList() {
+    ui->serialPortComboBox->clear();
+    foreach (const QSerialPortInfo &info, QSerialPortInfo::availablePorts()) {
+        ui->serialPortComboBox->addItem(info.portName());
+    }
+}
+
+void MainWindow::onConnectSerialPortClicked() {
+    QString portName = ui->serialPortComboBox->currentText();
+    if (portName.isEmpty()) {
+        spdlog::warn("Выберите последовательный порт.");
+        return;
+    }
+    serialPort->setPortName(portName);
+    serialPort->setBaudRate(QSerialPort::Baud115200);
+    serialPort->setDataBits(QSerialPort::Data8);
+    serialPort->setParity(QSerialPort::NoParity);
+    serialPort->setStopBits(QSerialPort::OneStop);
+    if (serialPort->open(QIODevice::ReadWrite)) {
+        spdlog::info("Последовательный порт открыт.");
     } else {
-        spdlog::error("Ошибка преобразования изображения в QImage.");
+        spdlog::error("Не удалось открыть последовательный порт.");
+    }
+}
+
+void MainWindow::onDisconnectSerialPortClicked() {
+    if (serialPort->isOpen()) {
+        serialPort->close();
+        spdlog::info("Последовательный порт закрыт.");
+    }
+}
+
+void MainWindow::sendPwmValueToChannel(uint8_t channelNumber, uint16_t pwmValue) {
+    uint8_t pwmLsb = pwmValue & 0xFF;
+    uint8_t pwmMsb = (pwmValue >> 8) & 0xFF;
+    QByteArray bytesToSend;
+    bytesToSend.append(0x01);  // Команда включения канала
+    bytesToSend.append(channelNumber);
+    bytesToSend.append(pwmMsb);
+    bytesToSend.append(pwmLsb);
+
+    if (serialPort->isOpen()) {
+        serialPort->write(bytesToSend);
+        serialPort->flush();
+    } else {
+        spdlog::warn("Последовательный порт не открыт.");
+    }
+}
+
+void MainWindow::enableChannel(int userChannel) {
+    uint8_t realChannel = static_cast<uint8_t>(userChannel);  // Если есть отображение, примените его здесь
+    uint16_t pwmValue = ui->brightnessSlider->value();  // Получаем значение яркости из слайдера
+    sendPwmValueToChannel(realChannel, pwmValue);
+}
+
+void MainWindow::disableChannel(int userChannel) {
+    uint8_t realChannel = static_cast<uint8_t>(userChannel);
+    uint16_t pwmValue = 0;  // Устанавливаем яркость в 0 для выключения канала
+    sendPwmValueToChannel(realChannel, pwmValue);
+}
+
+void MainWindow::onTurnOnButtonClicked() {
+    for (int i = 0; i < channelRadioButtons.size(); ++i) {
+        if (channelRadioButtons[i]->isChecked()) {
+            enableChannel(i);
+        }
+    }
+}
+
+void MainWindow::onTurnOffButtonClicked() {
+    for (int i = 0; i < channelRadioButtons.size(); ++i) {
+        if (channelRadioButtons[i]->isChecked()) {
+            disableChannel(i);
+        }
     }
 }
