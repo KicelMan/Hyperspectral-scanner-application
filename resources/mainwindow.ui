@@ -17,8 +17,8 @@
    <widget class="QPushButton" name="connectButton">
     <property name="geometry">
      <rect>
-      <x>84</x>
-      <y>60</y>
+      <x>120</x>
+      <y>40</y>
       <width>111</width>
       <height>21</height>
      </rect>
@@ -30,8 +30,8 @@
    <widget class="QPushButton" name="disconnectButton">
     <property name="geometry">
      <rect>
-      <x>200</x>
-      <y>60</y>
+      <x>230</x>
+      <y>40</y>
       <width>121</width>
       <height>21</height>
      </rect>
@@ -66,10 +66,10 @@
    <widget class="QPushButton" name="captureButton">
     <property name="geometry">
      <rect>
-      <x>10</x>
-      <y>750</y>
-      <width>141</width>
-      <height>61</height>
+      <x>20</x>
+      <y>630</y>
+      <width>111</width>
+      <height>41</height>
      </rect>
     </property>
     <property name="text">
@@ -79,10 +79,10 @@
    <widget class="QPushButton" name="startVideoButton">
     <property name="geometry">
      <rect>
-      <x>150</x>
-      <y>750</y>
-      <width>131</width>
-      <height>61</height>
+      <x>130</x>
+      <y>630</y>
+      <width>121</width>
+      <height>41</height>
      </rect>
     </property>
     <property name="text">
@@ -92,10 +92,10 @@
    <widget class="QPushButton" name="stopButton">
     <property name="geometry">
      <rect>
-      <x>280</x>
-      <y>750</y>
-      <width>141</width>
-      <height>61</height>
+      <x>250</x>
+      <y>630</y>
+      <width>101</width>
+      <height>41</height>
      </rect>
     </property>
     <property name="text">
@@ -107,8 +107,8 @@
      <rect>
       <x>20</x>
       <y>100</y>
-      <width>411</width>
-      <height>601</height>
+      <width>321</width>
+      <height>471</height>
      </rect>
     </property>
     <property name="contextMenuPolicy">
@@ -116,6 +116,9 @@
     </property>
     <property name="toolTip">
      <string notr="true"/>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
     </property>
     <property name="text">
      <string notr="true"/>
@@ -130,14 +133,17 @@
    <widget class="QGroupBox" name="groupBox">
     <property name="geometry">
      <rect>
-      <x>550</x>
-      <y>150</y>
+      <x>370</x>
+      <y>110</y>
       <width>151</width>
-      <height>421</height>
+      <height>441</height>
      </rect>
     </property>
     <property name="title">
      <string>Channels</string>
+    </property>
+    <property name="flat">
+     <bool>false</bool>
     </property>
     <widget class="QRadioButton" name="radioButton_1">
      <property name="geometry">
@@ -403,8 +409,8 @@
    <widget class="QPushButton" name="turnOnButton">
     <property name="geometry">
      <rect>
-      <x>570</x>
-      <y>590</y>
+      <x>370</x>
+      <y>560</y>
       <width>75</width>
       <height>24</height>
      </rect>
@@ -416,8 +422,8 @@
    <widget class="QPushButton" name="turnOffButton">
     <property name="geometry">
      <rect>
-      <x>570</x>
-      <y>620</y>
+      <x>450</x>
+      <y>560</y>
       <width>75</width>
       <height>24</height>
      </rect>
@@ -429,8 +435,8 @@
    <widget class="QSlider" name="brightnessSlider">
     <property name="geometry">
      <rect>
-      <x>540</x>
-      <y>690</y>
+      <x>370</x>
+      <y>600</y>
       <width>160</width>
       <height>22</height>
      </rect>
@@ -442,8 +448,8 @@
    <widget class="QComboBox" name="serialPortComboBox">
     <property name="geometry">
      <rect>
-      <x>820</x>
-      <y>50</y>
+      <x>500</x>
+      <y>10</y>
       <width>121</width>
       <height>31</height>
      </rect>
@@ -452,8 +458,8 @@
    <widget class="QPushButton" name="connectSerialPortButton">
     <property name="geometry">
      <rect>
-      <x>810</x>
-      <y>100</y>
+      <x>500</x>
+      <y>40</y>
       <width>75</width>
       <height>24</height>
      </rect>
@@ -465,8 +471,8 @@
    <widget class="QPushButton" name="disconnectSerialPortButton">
     <property name="geometry">
      <rect>
-      <x>890</x>
-      <y>100</y>
+      <x>570</x>
+      <y>40</y>
       <width>75</width>
       <height>24</height>
      </rect>
@@ -478,14 +484,101 @@
    <widget class="QPushButton" name="updateSerialPortsButton">
     <property name="geometry">
      <rect>
-      <x>684</x>
-      <y>50</y>
+      <x>370</x>
+      <y>10</y>
       <width>121</width>
       <height>21</height>
      </rect>
     </property>
     <property name="text">
      <string>Find Serial Ports</string>
+    </property>
+   </widget>
+   <widget class="QSlider" name="exposureSlider">
+    <property name="geometry">
+     <rect>
+      <x>140</x>
+      <y>720</y>
+      <width>311</width>
+      <height>22</height>
+     </rect>
+    </property>
+    <property name="minimum">
+     <number>10</number>
+    </property>
+    <property name="maximum">
+     <number>10000000</number>
+    </property>
+    <property name="orientation">
+     <enum>Qt::Orientation::Horizontal</enum>
+    </property>
+   </widget>
+   <widget class="QSlider" name="gainSlider">
+    <property name="geometry">
+     <rect>
+      <x>140</x>
+      <y>750</y>
+      <width>311</width>
+      <height>22</height>
+     </rect>
+    </property>
+    <property name="maximum">
+     <number>100</number>
+    </property>
+    <property name="orientation">
+     <enum>Qt::Orientation::Horizontal</enum>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label">
+    <property name="geometry">
+     <rect>
+      <x>40</x>
+      <y>710</y>
+      <width>91</width>
+      <height>61</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
+   <widget class="QLabel" name="exposureLabel">
+    <property name="geometry">
+     <rect>
+      <x>60</x>
+      <y>720</y>
+      <width>49</width>
+      <height>16</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>TextLabel</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="gainLabel">
+    <property name="geometry">
+     <rect>
+      <x>60</x>
+      <y>750</y>
+      <width>49</width>
+      <height>16</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>TextLabel</string>
+    </property>
+   </widget>
+   <widget class="QGraphicsView" name="graphicsView">
+    <property name="geometry">
+     <rect>
+      <x>535</x>
+      <y>140</y>
+      <width>551</width>
+      <height>401</height>
+     </rect>
+    </property>
+    <property name="frameShape">
+     <enum>QFrame::Shape::StyledPanel</enum>
     </property>
    </widget>
   </widget>
