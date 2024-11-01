@@ -2,6 +2,7 @@
 #include "mainwindow.h"  // Подключение главного окна
 #include "configer.h"
 #include "logger.h"
+#include <QStyleFactory>
 
 
 
@@ -25,6 +26,12 @@ setlocale(LC_ALL, "Russian");
     json_init(json_file_path);
 
     QApplication app(argc, argv);  // Создаём объект приложения
+      app.setStyle(QStyleFactory::create("Windows"));
+
+    // QStringList styles = QStyleFactory::keys();
+    // for (const QString& style : styles)
+    //     spdlog::info(style.toStdString());
+
 
     MainWindow window;  // Создаём объект главного окна
     window.show();  // Отображаем главное окно

@@ -34,7 +34,7 @@ FetchContent_MakeAvailable(spdlog)
 
 
 # Подключение Qt и OpenCV
-find_package(Qt6 REQUIRED COMPONENTS Widgets Charts SerialPort)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Charts SerialPort)
 
 
 find_package(OpenCV REQUIRED)
@@ -93,6 +93,8 @@ target_link_libraries(${PROJECT_NAME}  PRIVATE
     Qt6::Widgets
     Qt6::Charts
     Qt6::SerialPort
+    Qt6::Core 
+    Qt6::Gui
     ${OpenCV_LIBS}
     GCBase_MD_VC141_v3_1_Basler_pylon
     GenApi_MD_VC141_v3_1_Basler_pylon

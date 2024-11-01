@@ -104,6 +104,8 @@
         "xtr1common": "cpp",
         "xtree": "cpp",
         "xutility": "cpp",
-        "qserialport": "cpp"
+        "qserialport": "cpp",
+        "qbarcategoryaxis": "cpp",
+        "qwidget": "cpp"
     }
 }
