@@ -106,6 +106,7 @@
         "xutility": "cpp",
         "qserialport": "cpp",
         "qbarcategoryaxis": "cpp",
-        "qwidget": "cpp"
+        "qwidget": "cpp",
+        "qpushbutton": "cpp"
     }
 }
