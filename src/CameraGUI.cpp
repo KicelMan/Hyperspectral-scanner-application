@@ -70,7 +70,7 @@ void CameraGUI::disconnectCamera() {
 
 cv::Mat CameraGUI::captureImage() {
     if (!camera.IsGrabbing()) {
-        startGrabbing();  // Захватываем один кадр
+        camera.StartGrabbing(1);  // Захватываем один кадр
     }
 
     CGrabResultPtr ptrGrabResult;
@@ -92,7 +92,7 @@ cv::Mat CameraGUI::captureImage() {
 
 void CameraGUI::startGrabbing() {
     if (!camera.IsGrabbing()) {
-        camera.StartGrabbing(1, Pylon::GrabStrategy_LatestImageOnly);
+        camera.StartGrabbing(Pylon::GrabStrategy_LatestImageOnly);
         spdlog::info("Camera started grabbing.");
     }
 }
@@ -146,6 +146,20 @@ void CameraGUI::setExposure(double exposureTime) {
     } else {
         spdlog::warn("Camera is not connected. Cannot set exposure.");
     }
+}
+
+double CameraGUI::getExposure()  {
+    if (camera.IsOpen()) {
+        try {
+            GenApi::CFloatPtr exposureNode(camera.GetNodeMap().GetNode("ExposureTime"));
+            if (GenApi::IsAvailable(exposureNode)) {
+                return exposureNode->GetValue();
+            }
+        } catch (GenICam::GenericException &e) {
+            spdlog::error("Failed to get exposure: {}", e.GetDescription());
+        }
+    }
+    return 0.0;
 }
 
 void CameraGUI::setGain(double gain) {

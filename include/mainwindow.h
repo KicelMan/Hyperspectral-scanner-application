@@ -1,12 +1,147 @@
 
+// // #ifndef MAINWINDOW_H
+// // #define MAINWINDOW_H
+
+// // #include <QMainWindow>
+// // #include "CameraGUI.h"
+// // #include "logger.h"
+// // #include <QSerialPort>
+// // #include <QSerialPortInfo>
+// // #include <QRadioButton>
+// // #include <QList>
+// // #include <QtCharts/QChartView>
+// // #include <QtCharts/QChart>
+// // #include <QtCharts/QBarSeries>
+// // #include <QtCharts/QBarSet>
+// // #include <QtCharts/QValueAxis>
+// // #include <QtCharts/QBarCategoryAxis>
+// // #include <QDockWidget>
+// // #include <QLineSeries>
+// // #include <QMenuBar>
+// // #include <QMenu>
+// // #include <QAction>
+// // #include <QPushButton>
+// // #include <QComboBox>
+// // #include <QSlider>
+// // #include <QLabel>
+// // #include <QVBoxLayout>
+// // #include <QHBoxLayout>
+// // #include <QTimer>  // Добавляем QTimer
+
+// // QT_BEGIN_NAMESPACE
+// // namespace Ui { class MainWindow; }
+// // QT_END_NAMESPACE
+
+// // class MainWindow : public QMainWindow {
+// //     Q_OBJECT
+
+// // public:
+// //     explicit MainWindow(QWidget* parent = nullptr);
+// //     ~MainWindow();
+
+// // protected:
+// //     void closeEvent(QCloseEvent* event) override;
+
+// // private slots:
+// //     // Image acquisition slots
+// //     void onCaptureButtonClicked();
+// //     void onConnectButtonClicked();
+// //     void onDisconnectButtonClicked();
+// //     void updateCameraList();
+// //     void onStartVideoButtonClicked();
+// //     void onStopButtonClicked();
+
+// //     // Serial port slots
+// //     void onConnectSerialPortClicked();
+// //     void onDisconnectSerialPortClicked();
+// //     void onTurnOnButtonClicked();
+// //     void onTurnOffButtonClicked();
+// //     void onUpdateSerialPortsClicked();
+
+// //     // Exposure and gain control slots
+// //     void onExposureSliderValueChanged(int value);
+// //     void onGainSliderValueChanged(int value);
+// //     void onBrightnessSliderValueChanged(int value);
+
+// //     // Dock widget toggle slots
+// //     void toggleSerialCameraDock(bool visible);
+// //     void toggleHistogramDock(bool visible);
+// //     void toggleLEDControlDock(bool visible);
+
+// //     // Video capture slot
+// //     void captureFrame();
+
+// // private:
+// //     Ui::MainWindow* ui;
+// //     CameraGUI cameraGUI;
+// //     QPixmap MatToPixmap(cv::Mat src);
+// //     void updateLabelWithImage(const cv::Mat& mat);
+// //     void updateHistogram(const cv::Mat& image);
+
+// //     QTimer* videoTimer;  // Таймер для видеозахвата
+
+// //     QSerialPort* serialPort;
+// //     QList<QRadioButton*> channelRadioButtons;
+// //     void populateSerialPortList();
+// //     void sendPwmValueToChannel(uint8_t channelNumber, uint16_t pwmValue);
+// //     void enableChannel(int userChannel);
+// //     void disableChannel(int userChannel);
+
+// //     // Dock widgets and actions
+// //     QDockWidget* dockWidget_histogram;
+// //     QDockWidget* dockWidget_serialCamera;
+// //     QDockWidget* dockWidget_LEDControl;
+
+// //     QMenu* viewMenu;
+// //     QAction* toggleSerialCameraDockAction;
+// //     QAction* toggleHistogramDockAction;
+// //     QAction* toggleLEDControlDockAction;
+
+// //     // Histogram components
+// //     QChart* chart;
+// //     QBarSeries* barSeries;
+// //     QBarSet* barSet;
+// //     QChartView* chartView;
+
+// //     // Channel mapping
+// //     QMap<int, int> channelMapping;
+
+// //     // UI Elements
+// //     QPushButton* updateCameraButton;
+// //     QComboBox* cameraComboBox;
+// //     QComboBox* serialPortComboBox;
+// //     QPushButton* connectButton;
+// //     QPushButton* disconnectButton;
+// //     QPushButton* connectSerialPortButton;
+// //     QPushButton* disconnectSerialPortButton;
+
+// //     QLabel* gainLabel;
+// //     QSlider* gainSlider;
+// //     QLabel* exposureLabel;
+// //     QSlider* exposureSlider;
+// //     QSlider* brightnessSlider;
+
+
+
+
+// //   double  sliderValueToExposure(int sliderValue);
+// //   int exposureToSliderValue(double exposure);
+
+// //   QString formatExposure(double exposureMs) ;
+// // };
+
+// // #endif // MAINWINDOW_H
 // #ifndef MAINWINDOW_H
 // #define MAINWINDOW_H
 
 // #include <QMainWindow>
-// #include "CameraGUI.h"
-// #include "logger.h"
+// #include <QApplication>
+// #include<QMenuBar>
+// #include <QMenu>
+// #include <QLabel>
+// #include <QVBoxLayout>
+// #include <QTimer>
 // #include <QSerialPort>
-// #include <QSerialPortInfo>
 // #include <QRadioButton>
 // #include <QList>
 // #include <QtCharts/QChartView>
@@ -16,17 +151,16 @@
 // #include <QtCharts/QValueAxis>
 // #include <QtCharts/QBarCategoryAxis>
 // #include <QDockWidget>
-// #include <QLineSeries>
-// #include <QMenuBar>
-// #include <QMenu>
-// #include <QAction>
 // #include <QPushButton>
 // #include <QComboBox>
 // #include <QSlider>
 // #include <QLabel>
-// #include <QVBoxLayout>
-// #include <QHBoxLayout>
-// #include <QTimer>  // Добавляем QTimer
+// #include <QMessageBox>
+// #include <cmath> // Для логарифмов и экспонент
+
+// #include "CameraGUI.h"
+// #include "ImageGrabber.h"
+// #include "logger.h"
 
 // QT_BEGIN_NAMESPACE
 // namespace Ui { class MainWindow; }
@@ -72,20 +206,37 @@
 //     void captureFrame();
 
 // private:
-//     Ui::MainWindow* ui;
+
+//     void windowResized(QResizeEvent* event);
+//     void resizeImage();
+//     // UI Elements
 //     CameraGUI cameraGUI;
+
+//     QLabel* photoLabel; // Новое поле для QLabel
+
+//     // Другие элементы интерфейса
+//     QSerialPort* serialPort;
+//     QList<QRadioButton*> channelRadioButtons;
+//     QTimer* videoTimer;
+//     ImageGrabber* imageGrabber;
+
+
+//     // Методы
 //     QPixmap MatToPixmap(cv::Mat src);
 //     void updateLabelWithImage(const cv::Mat& mat);
 //     void updateHistogram(const cv::Mat& image);
-
-//     QTimer* videoTimer;  // Таймер для видеозахвата
-
-//     QSerialPort* serialPort;
-//     QList<QRadioButton*> channelRadioButtons;
 //     void populateSerialPortList();
 //     void sendPwmValueToChannel(uint8_t channelNumber, uint16_t pwmValue);
 //     void enableChannel(int userChannel);
 //     void disableChannel(int userChannel);
+
+//     // Методы маппинга
+//     double sliderValueToExposure(int sliderValue);
+//     int exposureToSliderValue(double exposure);
+//     QString formatExposure(double exposureMs);
+
+//     // Канальная маппинга
+//     QMap<int, int> channelMapping;
 
 //     // Dock widgets and actions
 //     QDockWidget* dockWidget_histogram;
@@ -103,10 +254,7 @@
 //     QBarSet* barSet;
 //     QChartView* chartView;
 
-//     // Channel mapping
-//     QMap<int, int> channelMapping;
-
-//     // UI Elements
+//     // UI Buttons and Sliders
 //     QPushButton* updateCameraButton;
 //     QComboBox* cameraComboBox;
 //     QComboBox* serialPortComboBox;
@@ -123,20 +271,17 @@
 
 
 
-
-//   double  sliderValueToExposure(int sliderValue);
-//   int exposureToSliderValue(double exposure);
-
-//   QString formatExposure(double exposureMs) ;
 // };
 
 // #endif // MAINWINDOW_H
+
+
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
 #include <QMainWindow>
 #include <QApplication>
-#include<QMenuBar>
+#include <QMenuBar>
 #include <QMenu>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -160,6 +305,7 @@
 
 #include "CameraGUI.h"
 #include "logger.h"
+#include "ImageGrabber.h" // Добавлено
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -204,10 +350,14 @@ private slots:
     // Video capture slot
     void captureFrame();
 
+    // Обработка захваченного кадра из ImageGrabber
+    void handleFrameCaptured(const cv::Mat& frame);
+
 private:
 
     void windowResized(QResizeEvent* event);
     void resizeImage();
+
     // UI Elements
     CameraGUI cameraGUI;
 
@@ -265,6 +415,9 @@ private:
     QLabel* exposureLabel;
     QSlider* exposureSlider;
     QSlider* brightnessSlider;
+
+    // ImageGrabber
+    ImageGrabber* imageGrabber;
 };
 
 #endif // MAINWINDOW_H

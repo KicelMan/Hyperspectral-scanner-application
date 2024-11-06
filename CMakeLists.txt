@@ -46,12 +46,14 @@ src/mainwindow.cpp
 src/configer.cpp  
 src/CameraGUI.cpp
 src/logger.cpp
+src/ImageGrabber.cpp
 )
 set(HEADERS 
 include/mainwindow.h
 include/configer.h
 include/CameraGUI.h
 include/logger.h
+include/ImageGrabber.h
 )
 set(UI_FILES resources/mainwindow.ui)
 

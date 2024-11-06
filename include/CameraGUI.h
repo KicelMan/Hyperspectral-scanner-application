@@ -31,6 +31,8 @@ public:
     // Методы для настройки камеры
     void setExposure(double exposureTime);  // В микросекундах
     void setGain(double gain);
+    double getExposure() ;
+
 
 private:
     void setMono8Format();
