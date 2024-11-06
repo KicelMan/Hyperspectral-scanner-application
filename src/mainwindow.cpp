@@ -1395,8 +1395,11 @@ MainWindow::MainWindow(QWidget* parent)
     QPushButton* captureButton = new QPushButton(tr("Capture One Frame"));
     QPushButton* startVideoButton = new QPushButton(tr("Start Video"));
     QPushButton* stopButton = new QPushButton(tr("Stop"));
+    QPushButton* captureAllChannelsButton = new QPushButton(tr("Capture Images on All Channels"));
+
 
     // Добавление элементов в макет
+    
     layoutSerialCamera->addWidget(updateCameraButton);
     layoutSerialCamera->addWidget(cameraComboBox);
     layoutSerialCamera->addWidget(connectButton);
@@ -1412,6 +1415,7 @@ MainWindow::MainWindow(QWidget* parent)
     layoutSerialCamera->addWidget(gainLabel);
     layoutSerialCamera->addWidget(gainSlider);
     layoutSerialCamera->addWidget(captureButton);
+    layoutSerialCamera->addWidget(captureAllChannelsButton);
     layoutSerialCamera->addWidget(startVideoButton);
     layoutSerialCamera->addWidget(stopButton);
 
@@ -1507,6 +1511,7 @@ MainWindow::MainWindow(QWidget* parent)
     connect(connectButton, &QPushButton::clicked, this, &MainWindow::onConnectButtonClicked);
     connect(disconnectButton, &QPushButton::clicked, this, &MainWindow::onDisconnectButtonClicked);
     connect(captureButton, &QPushButton::clicked, this, &MainWindow::onCaptureButtonClicked);
+    connect(captureAllChannelsButton, &QPushButton::clicked, this, &MainWindow::onCaptureAllChannelsButtonClicked);
     connect(startVideoButton, &QPushButton::clicked, this, &MainWindow::onStartVideoButtonClicked);
     connect(stopButton, &QPushButton::clicked, this, &MainWindow::onStopButtonClicked);
     // Serial port
@@ -1672,6 +1677,82 @@ void MainWindow::updateLabelWithImage(const cv::Mat& mat) {
         spdlog::error("Error converting image to QPixmap.");
         QMessageBox::critical(this, "Ошибка", "Ошибка преобразования изображения.");
     }
+}
+
+void MainWindow::onCaptureAllChannelsButtonClicked() {
+    // Убедитесь, что камера подключена
+    if (!cameraGUI.isConnected()) {
+        spdlog::warn("Camera is not connected. Cannot capture images.");
+        QMessageBox::warning(this, "Предупреждение", "Камера не подключена. Невозможно захватить изображения.");
+        return;
+    }
+
+    // Путь для сохранения изображений (захардкожен для текущего примера)
+    QString savePath = "C:/path/to/save/images/"; // Замените на нужный путь
+
+    // Создаем директорию, если она не существует
+    QDir dir(savePath);
+    if (!dir.exists()) {
+        dir.mkpath(savePath);
+    }
+
+    // Захватываем изображения на каждом канале
+    captureImagesOnAllChannels(savePath);
+}
+
+void MainWindow::captureImagesOnAllChannels( QString& savePath) {
+    // Предположим, что у вас есть 20 каналов
+     int numberOfChannels = 20;
+
+    // Цикл по всем каналам
+    for (int userChannel = 0; userChannel < numberOfChannels; ++userChannel) {
+        // Включаем текущий канал
+        enableChannel(userChannel);
+
+        // Ждем некоторое время для стабилизации освещения, если необходимо
+        // QThread::msleep(); // Задержка 100 мс (настройте при необходимости)
+
+        // Захватываем изображение
+        cv::Mat capturedImage = cameraGUI.captureImage();
+
+        if (capturedImage.empty()) {
+            spdlog::error("Failed to capture image on channel {}", userChannel);
+            QMessageBox::critical(this, "Ошибка", QString("Не удалось захватить изображение на канале %1").arg(userChannel));
+            // Отключаем канал и продолжаем
+            disableChannel(userChannel);
+            continue;
+        }
+
+        // Сохраняем изображение
+        QString filename = QString("channel_%1.png").arg(userChannel);
+        QString fullPath = QDir(savePath).filePath(filename);
+        cv::imwrite(fullPath.toStdString(), capturedImage);
+
+        spdlog::info("Captured and saved image on channel {}", userChannel);
+
+        // Отключаем текущий канал
+        disableChannel(userChannel);
+
+        // Ждем перед переключением на следующий канал
+        QThread::msleep(50); // Задержка 50 мс (настройте при необходимости)
+    }
+
+
+// После завершения захвата изображений на всех каналах
+QString imagesPath = "C:/path/to/save/images/";
+QString outputPath = "C:/path/to/save/hyperspectral_image.raw";
+createHyperspectralImage(imagesPath, outputPath);
+
+
+// // После создания гиперспектрального изображения
+// int samples = hyperspectralImage.cols;
+// int lines = hyperspectralImage.rows;
+// int bands = hyperspectralImage.channels();
+// createHdrFile(outputPath, samples, lines, bands);
+
+
+
+    // QMessageBox::information(this, "Информация", "Изображения на всех каналах успешно сохранены.");
 }
 
 QPixmap MainWindow::MatToPixmap(cv::Mat src) {
@@ -1914,3 +1995,146 @@ void MainWindow::toggleHistogramDock(bool visible) {
 void MainWindow::toggleLEDControlDock(bool visible) {
     dockWidget_LEDControl->setVisible(visible);
 }
+
+
+
+
+
+
+
+
+void MainWindow::createHyperspectralImage(const QString& imagesPath, const QString& outputPath) {
+    const int numberOfChannels = 20;
+    std::vector<cv::Mat> channelImages;
+
+    // Загружаем изображения каналов
+    for (int channel = 0; channel < numberOfChannels; ++channel) {
+        QString filename = QString("channel_%1.png").arg(channel);
+        QString fullPath = QDir(imagesPath).filePath(filename);
+
+        cv::Mat image = cv::imread(fullPath.toStdString(), cv::IMREAD_GRAYSCALE);
+        if (image.empty()) {
+            spdlog::warn("Failed to load image for channel {}", channel);
+            QMessageBox::warning(this, "Предупреждение", QString("Не удалось загрузить изображение для канала %1").arg(channel));
+            continue;
+        }
+
+        channelImages.push_back(image);
+    }
+
+    if (channelImages.empty()) {
+        spdlog::error("No channel images loaded.");
+        QMessageBox::critical(this, "Ошибка", "Не удалось загрузить изображения каналов.");
+        return;
+    }
+
+    // Проверяем, что все изображения имеют одинаковый размер
+    cv::Size imageSize = channelImages[0].size();
+    for (const auto& img : channelImages) {
+        if (img.size() != imageSize) {
+            spdlog::error("Channel images have different sizes.");
+            QMessageBox::critical(this, "Ошибка", "Изображения каналов имеют разные размеры.");
+            return;
+        }
+    }
+
+    // Создаем гиперспектральное изображение
+    cv::Mat hyperspectralImage(imageSize.height, imageSize.width, CV_8UC(numberOfChannels));
+
+    for (int i = 0; i < numberOfChannels; ++i) {
+        cv::Mat channel = channelImages[i];
+        std::vector<cv::Mat> channels(numberOfChannels);
+        cv::split(hyperspectralImage, channels);
+        channels[i] = channel;
+        cv::merge(channels, hyperspectralImage);
+    }
+
+    // Сохраняем гиперспектральное изображение в RAW формате
+    QFile outputFile(outputPath);
+    if (!outputFile.open(QIODevice::WriteOnly)) {
+        spdlog::error("Failed to open output file for hyperspectral image.");
+        QMessageBox::critical(this, "Ошибка", "Не удалось открыть файл для записи гиперспектрального изображения.");
+        return;
+    }
+
+    outputFile.write(reinterpret_cast<const char*>(hyperspectralImage.data), hyperspectralImage.total() * hyperspectralImage.elemSize());
+    outputFile.close();
+
+    spdlog::info("Hyperspectral image saved to {}", outputPath.toStdString());
+    QMessageBox::information(this, "Информация", "Гиперспектральное изображение успешно создано и сохранено.");
+}
+
+
+
+
+
+void MainWindow::createHdrFile(const QString& outputPath, int samples, int lines, int bands) {
+    // Шаблон содержимого .hdr файла
+    QString hdrContent = R"(ENVI
+description = { Created by Hypech }
+file type = ENVI
+
+Device type: Basler daA1920-160uc
+Sensor type: IMX392
+Acquisition time = %1
+
+samples = %2
+lines = %3
+bands = %4
+
+interleave = bip
+data type = 1
+byte order = 0
+default bands = {64, 128, 192}
+
+Wavelength = {
+395,
+400,
+420,
+458,
+475,
+500,
+590,
+610,
+645,
+680,
+700,
+730,
+750,
+780,
+800,
+830,
+860,
+880,
+920,
+975
+}
+)";
+
+    // Получаем текущее время
+    QString acquisitionTime = QDateTime::currentDateTime().toString("yyyy.MM.dd hh:mm:ss");
+
+    // Заполняем шаблон
+    QString hdrFilled = hdrContent.arg(acquisitionTime).arg(samples).arg(lines).arg(bands);
+
+    // Путь для сохранения .hdr файла
+    QString hdrFilePath = outputPath + ".hdr";
+
+    // Записываем содержимое в файл
+    QFile hdrFile(hdrFilePath);
+    if (!hdrFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        spdlog::error("Failed to open .hdr file for writing.");
+        QMessageBox::critical(this, "Ошибка", "Не удалось открыть .hdr файл для записи.");
+        return;
+    }
+
+    QTextStream out(&hdrFile);
+    out << hdrFilled;
+    hdrFile.close();
+
+    spdlog::info(".hdr file saved to {}", hdrFilePath.toStdString());
+    QMessageBox::information(this, "Информация", ".hdr файл успешно создан и сохранен.");
+}
+
+
+

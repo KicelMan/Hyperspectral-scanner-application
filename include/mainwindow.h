@@ -279,6 +279,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include <QDir>
 #include <QMainWindow>
 #include <QApplication>
 #include <QMenuBar>
@@ -329,13 +330,17 @@ private slots:
     void updateCameraList();
     void onStartVideoButtonClicked();
     void onStopButtonClicked();
-
+    void onCaptureAllChannelsButtonClicked();
     // Serial port slots
     void onConnectSerialPortClicked();
     void onDisconnectSerialPortClicked();
     void onTurnOnButtonClicked();
     void onTurnOffButtonClicked();
     void onUpdateSerialPortsClicked();
+    
+    //
+
+    
 
     // Exposure and gain control slots
     void onExposureSliderValueChanged(int value);
@@ -376,6 +381,10 @@ private:
     void sendPwmValueToChannel(uint8_t channelNumber, uint16_t pwmValue);
     void enableChannel(int userChannel);
     void disableChannel(int userChannel);
+    // hypech
+    void createHyperspectralImage(const QString& imagesPath, const QString& outputPath);
+    void createHdrFile(const QString& outputPath, int samples, int lines, int bands);
+void captureImagesOnAllChannels( QString& savePath);
 
     // Методы маппинга
     double sliderValueToExposure(int sliderValue);

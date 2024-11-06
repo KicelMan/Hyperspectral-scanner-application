@@ -107,6 +107,8 @@
         "qserialport": "cpp",
         "qbarcategoryaxis": "cpp",
         "qwidget": "cpp",
-        "qpushbutton": "cpp"
+        "qpushbutton": "cpp",
+        "qmenubar": "cpp",
+        "qdir": "cpp"
     }
 }
