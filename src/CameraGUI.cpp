@@ -70,11 +70,11 @@ void CameraGUI::disconnectCamera() {
 
 cv::Mat CameraGUI::captureImage() {
     if (!camera.IsGrabbing()) {
-        camera.StartGrabbing(1);  // Захватываем один кадр
+        startGrabbing();  // Захватываем один кадр
     }
 
     CGrabResultPtr ptrGrabResult;
-    camera.RetrieveResult(5000, ptrGrabResult, TimeoutHandling_ThrowException);
+    camera.RetrieveResult(500, ptrGrabResult, TimeoutHandling_ThrowException);
 
     if (ptrGrabResult->GrabSucceeded()) {
         cv::Mat image(ptrGrabResult->GetHeight(),
@@ -92,7 +92,7 @@ cv::Mat CameraGUI::captureImage() {
 
 void CameraGUI::startGrabbing() {
     if (!camera.IsGrabbing()) {
-        camera.StartGrabbing(Pylon::GrabStrategy_LatestImageOnly);
+        camera.StartGrabbing(1, Pylon::GrabStrategy_LatestImageOnly);
         spdlog::info("Camera started grabbing.");
     }
 }

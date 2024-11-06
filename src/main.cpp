@@ -33,7 +33,9 @@ setlocale(LC_ALL, "Russian");
     //     spdlog::info(style.toStdString());
 
 
-    MainWindow window;  // Создаём объект главного окна
+    MainWindow window;
+      // Создаём объект главного окна
+    window.resize(1600, 900); // Установка начального размера окна
     window.show();  // Отображаем главное окно
 
     return app.exec();  // Запускаем цикл обработки событий
