@@ -109,6 +109,11 @@
         "qwidget": "cpp",
         "qpushbutton": "cpp",
         "qmenubar": "cpp",
-        "qdir": "cpp"
+        "qdir": "cpp",
+        "qdockwidget": "cpp",
+        "qlist": "cpp",
+        "qprogressdialog": "cpp",
+        "qserialportinfo": "cpp",
+        "q3dsurface": "cpp"
     }
 }

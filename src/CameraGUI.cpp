@@ -74,7 +74,9 @@ cv::Mat CameraGUI::captureImage() {
     }
 
     CGrabResultPtr ptrGrabResult;
-    camera.RetrieveResult(500, ptrGrabResult, TimeoutHandling_ThrowException);
+
+    double a = getExposure();
+    camera.RetrieveResult(a+50, ptrGrabResult, TimeoutHandling_ThrowException);
 
     if (ptrGrabResult->GrabSucceeded()) {
         cv::Mat image(ptrGrabResult->GetHeight(),

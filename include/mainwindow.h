@@ -307,6 +307,12 @@
 #include "CameraGUI.h"
 #include "logger.h"
 #include "ImageGrabber.h" // Добавлено
+#include "ChannelConfig.h"
+#include <memory>
+// #include "HistogramData.h"
+
+
+
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -318,7 +324,7 @@ class MainWindow : public QMainWindow {
 public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow();
-
+    
 protected:
     void closeEvent(QCloseEvent* event) override;
 
@@ -337,10 +343,10 @@ private slots:
     void onTurnOnButtonClicked();
     void onTurnOffButtonClicked();
     void onUpdateSerialPortsClicked();
+    //
     
     //
 
-    
 
     // Exposure and gain control slots
     void onExposureSliderValueChanged(int value);
@@ -362,6 +368,13 @@ private:
 
     void windowResized(QResizeEvent* event);
     void resizeImage();
+    std::unique_ptr<ChannelConfig> channelConfig;
+    std::vector<Channel> sortedChannels;
+
+
+    std::vector<cv::Mat> capturedImages;
+
+    // Histogram components
 
     // UI Elements
     CameraGUI cameraGUI;
@@ -375,6 +388,9 @@ private:
 
     // Методы
     QPixmap MatToPixmap(cv::Mat src);
+
+
+
     void updateLabelWithImage(const cv::Mat& mat);
     void updateHistogram(const cv::Mat& image);
     void populateSerialPortList();
@@ -382,9 +398,10 @@ private:
     void enableChannel(int userChannel);
     void disableChannel(int userChannel);
     // hypech
-    void createHyperspectralImage(const QString& imagesPath, const QString& outputPath);
+    void createHyperspectralImage(const std::vector<cv::Mat>& images, const QString& outputPath);
     void createHdrFile(const QString& outputPath, int samples, int lines, int bands);
 void captureImagesOnAllChannels( QString& savePath);
+
 
     // Методы маппинга
     double sliderValueToExposure(int sliderValue);
@@ -427,6 +444,22 @@ void captureImagesOnAllChannels( QString& savePath);
 
     // ImageGrabber
     ImageGrabber* imageGrabber;
+
+
+
+// Структура канала (пример)
+struct Channel {
+    int channel_number;
+    int wavelength;
+    double exposure_us; // Время экспозиции в микросекундах
+};
+
+// Структура для хранения данных гистограммы
+// struct HistogramData {
+//     double exposureLog; // Log10(Exposure in microseconds)
+//     std::vector<int> histogram; // Pixel counts for brightness 0-255
+// };
+
 };
 
 #endif // MAINWINDOW_H

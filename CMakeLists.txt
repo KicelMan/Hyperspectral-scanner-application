@@ -34,7 +34,7 @@ FetchContent_MakeAvailable(spdlog)
 
 
 # Подключение Qt и OpenCV
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Charts SerialPort)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Charts SerialPort DataVisualization Concurrent )
 
 
 find_package(OpenCV REQUIRED)
@@ -47,6 +47,8 @@ src/configer.cpp
 src/CameraGUI.cpp
 src/logger.cpp
 src/ImageGrabber.cpp
+src/ChannelConfig.cpp
+src/Histogram3DPlotter.cpp
 )
 set(HEADERS 
 include/mainwindow.h
@@ -54,6 +56,9 @@ include/configer.h
 include/CameraGUI.h
 include/logger.h
 include/ImageGrabber.h
+include/ChannelConfig.h
+include/Histogram3DPlotter.h
+# include/HistogramData.h
 )
 set(UI_FILES resources/mainwindow.ui)
 
@@ -94,9 +99,11 @@ ${PYLON_ROOT}/lib/x64
 target_link_libraries(${PROJECT_NAME}  PRIVATE
     Qt6::Widgets
     Qt6::Charts
+    Qt6::DataVisualization 
     Qt6::SerialPort
     Qt6::Core 
     Qt6::Gui
+    Qt6::Concurrent
     ${OpenCV_LIBS}
     GCBase_MD_VC141_v3_1_Basler_pylon
     GenApi_MD_VC141_v3_1_Basler_pylon
