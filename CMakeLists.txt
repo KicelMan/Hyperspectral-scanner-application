@@ -49,6 +49,7 @@ src/logger.cpp
 src/ImageGrabber.cpp
 src/ChannelConfig.cpp
 src/Histogram3DPlotter.cpp
+src/SerialPortManager.cpp
 )
 set(HEADERS 
 include/mainwindow.h
@@ -59,6 +60,7 @@ include/ImageGrabber.h
 include/ChannelConfig.h
 include/Histogram3DPlotter.h
 # include/HistogramData.h
+include/SerialPortManager.h
 )
 set(UI_FILES resources/mainwindow.ui)
 
