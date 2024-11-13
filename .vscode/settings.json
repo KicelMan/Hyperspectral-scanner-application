@@ -114,6 +114,8 @@
         "qlist": "cpp",
         "qprogressdialog": "cpp",
         "qserialportinfo": "cpp",
-        "q3dsurface": "cpp"
+        "q3dsurface": "cpp",
+        "qvalueaxis": "cpp",
+        "qabstractaxis": "cpp"
     }
 }

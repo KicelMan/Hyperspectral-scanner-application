@@ -1,7 +1,7 @@
 // SerialPortManager.cpp
 #include "SerialPortManager.h"
 #include <QMessageBox>
-#include <QDebug>
+#include <spdlog/spdlog.h>
 
 SerialPortManager::SerialPortManager(QObject* parent) : QObject(parent), serialPort(new QSerialPort(this)) {}
 
@@ -15,10 +15,11 @@ void SerialPortManager::populateSerialPortList() {
     QStringList portNames;
     for (const QSerialPortInfo &info : QSerialPortInfo::availablePorts()) {
         portNames << info.portName();
-        qDebug() << "Available port:" << info.portName();
+        spdlog::info("Available port: {}", info.portName().toStdString());
     }
     emit serialPortsUpdated(portNames); // Отправляем сигнал с обновленным списком
 }
+
 bool SerialPortManager::connectSerialPort(const QString& portName) {
     serialPort->setPortName(portName);
     serialPort->setBaudRate(QSerialPort::Baud115200);
@@ -28,9 +29,10 @@ bool SerialPortManager::connectSerialPort(const QString& portName) {
 
     if (serialPort->open(QIODevice::ReadWrite)) {
         emit portConnected();
+        spdlog::info("Connected to port: {}", portName.toStdString());
         return true;
     } else {
-        qDebug() << "Failed to open port" << portName;
+        spdlog::error("Failed to open port: {}", portName.toStdString());
         return false;
     }
 }
@@ -39,6 +41,7 @@ void SerialPortManager::disconnectSerialPort() {
     if (serialPort->isOpen()) {
         serialPort->close();
         emit portDisconnected();
+        spdlog::info("Port disconnected.");
     }
 }
 
@@ -50,5 +53,7 @@ void SerialPortManager::sendSerialData(const QByteArray& data) {
     if (serialPort->isOpen()) {
         serialPort->write(data);
         serialPort->flush();
+        spdlog::info("Data sent: {}", data.toStdString());
     }
 }
+

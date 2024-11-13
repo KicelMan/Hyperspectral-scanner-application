@@ -41,11 +41,11 @@ bool CameraGUI::connectToCamera(const std::string& cameraName) {
             camera.Open();
             connected = true;
             setMono8Format();
-            spdlog::info("Connected to camera: {}", cameraName);
+            // spdlog::info("Connected to camera: {}", cameraName);
             return true;
         }
     }
-    spdlog::warn("Failed to connect to camera: {}", cameraName);
+    // spdlog::warn("Failed to connect to camera: {}", cameraName);
     return false;
 }
 

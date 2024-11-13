@@ -48,8 +48,13 @@ src/CameraGUI.cpp
 src/logger.cpp
 src/ImageGrabber.cpp
 src/ChannelConfig.cpp
-src/Histogram3DPlotter.cpp
 src/SerialPortManager.cpp
+
+src/LEDController.cpp           # Добавлено
+src/RawImageWriter.cpp          # Добавлено
+src/HdrFileWriter.cpp   
+
+
 )
 set(HEADERS 
 include/mainwindow.h
@@ -58,12 +63,18 @@ include/CameraGUI.h
 include/logger.h
 include/ImageGrabber.h
 include/ChannelConfig.h
-include/Histogram3DPlotter.h
 # include/HistogramData.h
 include/SerialPortManager.h
+include/LEDController.h
+include/RawImageWriter.h
+include/HdrFileWriter.h
+
+        # Добавлено
+
 )
 set(UI_FILES resources/mainwindow.ui)
 
+set(CONFIG_DIR ${CMAKE_SOURCE_DIR}/config)
 # Путь для UI файлов и сгенерированных заголовков
 set(UI_OUTPUT_DIR ${CMAKE_SOURCE_DIR}/include)
 
@@ -74,7 +85,7 @@ qt6_wrap_cpp(MOC_SOURCES ${HEADERS})  # Добавляем MOC обработк�
 # Создаём исполняемый файл
 add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS} ${UI_HEADERS} ${MOC_SOURCES})
 
-
+# target_compile_definitions(${PROJECT_NAME} PRIVATE CONFIG_DIR=\"${CONFIG_DIR}\")
 
 # Автоматическое перемещение ui_mainwindow.h в папку include/
 add_custom_command(

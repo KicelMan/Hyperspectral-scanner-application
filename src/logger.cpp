@@ -10,16 +10,17 @@ void setupLogger() {
         }
 
         try {
-        
+            // файл не будет обнуляться, а время будет добавляться к каждой записи
         // Создаем sink для вывода в консоль с цветами
         auto console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
         console_sink->set_level(spdlog::level::info);  // Уровень для консоли - info
-        console_sink->set_pattern("[%^%l%$] %v");      // Устанавливаем формат лога
+        // console_sink->set_pattern("[%^%l%$] %v");      // Устанавливаем формат лога
+        console_sink->set_pattern("[%d.%m.%Y %H:%M:%S.%e] [%^%l%$] %v");
 
         // Создаем sink для вывода в файл
         auto file_sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("logs/app.log", true);
         file_sink->set_level(spdlog::level::trace);    // Уровень для файла - trace (записывает все)
-        file_sink->set_pattern("[%Y-%m-%d %H:%M:%S] [%l] %v");
+        console_sink->set_pattern("[%d.%m.%Y %H:%M:%S.%e] [%^%l%$] %v");
 
         // Объединяем оба sink'а в один логгер
         std::vector<spdlog::sink_ptr> sinks{console_sink, file_sink};
@@ -29,6 +30,16 @@ void setupLogger() {
         spdlog::set_default_logger(logger);
         spdlog::set_level(spdlog::level::trace);  // Глобальный уровень логирования
         spdlog::flush_on(spdlog::level::info);    // Автоматически сбрасывать логи уровня info и выше
+
+        // logger->set_pattern("%v");
+        auto print_dashes = [](int count) {
+        return std::string(count, '-');
+        };
+        int num_dashes = 500;
+        logger->info(print_dashes(num_dashes));
+
+
+
 
         spdlog::info("Logger initialized. Logging to console and 'logs/app.log'.");
     } catch (const spdlog::spdlog_ex& ex) {

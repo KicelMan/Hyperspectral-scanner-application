@@ -1,5 +1,6 @@
 #include "ChannelConfig.h"
 #include <iostream>
+#include <spdlog/spdlog.h>
 
 // Для удобства использования
 using json = nlohmann::json;
@@ -7,7 +8,7 @@ using json = nlohmann::json;
 bool ChannelConfig::loadFromFile(const std::string& filePath) {
     std::ifstream file(filePath);
     if (!file.is_open()) {
-        std::cerr << "Failed to open JSON config file: " << filePath << std::endl;
+        spdlog::error("Failed to open JSON config file: {}", filePath);
         return false;
     }
 
@@ -15,18 +16,18 @@ bool ChannelConfig::loadFromFile(const std::string& filePath) {
     try {
         file >> j;
     } catch (json::parse_error& e) {
-        std::cerr << "JSON parse error at byte " << e.byte << ": " << e.what() << std::endl;
+        spdlog::error("JSON parse error at byte {}: {}", e.byte, e.what());
         return false;
     }
 
     if (!j.contains("channels") || !j["channels"].is_array()) {
-        std::cerr << "JSON does not contain 'channels' array." << std::endl;
+        spdlog::error("JSON does not contain 'channels' array.");
         return false;
     }
 
     for (const auto& item : j["channels"]) {
         if (!item.contains("channel_number") || !item.contains("wavelength") || !item.contains("exposure_us")) {
-            std::cerr << "Incomplete channel information found in JSON." << std::endl;
+            spdlog::error("Incomplete channel information found in JSON.");
             continue;
         }
 
@@ -38,7 +39,7 @@ bool ChannelConfig::loadFromFile(const std::string& filePath) {
         channels.emplace_back(channel);
     }
 
-    std::cout << "Loaded " << channels.size() << " channels from config." << std::endl;
+    spdlog::info("Loaded {} channels from config.", channels.size());
     return true;
 }
 
@@ -53,3 +54,4 @@ std::vector<Channel> ChannelConfig::getChannelsSortedByWavelength() const {
 int ChannelConfig::getNumberOfChannels() const {
     return static_cast<int>(channels.size());
 }
+
