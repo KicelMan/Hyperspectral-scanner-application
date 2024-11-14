@@ -4,14 +4,14 @@ file type = ENVI
 
 Device type: Basler daA1920-160uc
 Sensor type: IMX392
-Acquisition time = 2024.11.13 17:47:35
+Acquisition time = 2024.11.14 20:21:07
 
 samples = 1920
 lines = 1200
 bands = 20
 
 interleave = bip
-data type = 1
+data type = 8
 byte order = 0
 default bands = {64, 128, 192}
 

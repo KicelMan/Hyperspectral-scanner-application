@@ -3,7 +3,7 @@
         {
             "channel_number": 0,
             "wavelength": 377.5,
-            "exposure_us": 100000
+            "exposure_us": 1000
         },
         {
             "channel_number": 1,
@@ -17,7 +17,7 @@
         },
         {
             "channel_number": 3,
-            "wavelength": 457.5,
+            "wavelength": 457.5,    
             "exposure_us": 5400
         },
         {
