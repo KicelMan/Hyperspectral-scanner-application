@@ -26,7 +26,7 @@ bool ChannelConfig::loadFromFile(const std::string& filePath) {
     }
 
     for (const auto& item : j["channels"]) {
-        if (!item.contains("channel_number") || !item.contains("wavelength") || !item.contains("exposure_us")) {
+        if (!item.contains("channel_number") || !item.contains("wavelength") || !item.contains("exposure_us") || !item.contains("enable")) {
             spdlog::error("Incomplete channel information found in JSON.");
             continue;
         }
@@ -35,6 +35,7 @@ bool ChannelConfig::loadFromFile(const std::string& filePath) {
         channel.channel_number = item["channel_number"].get<int>();
         channel.wavelength = item["wavelength"].get<double>();
         channel.exposure_us = item["exposure_us"].get<int>();
+        channel.enable = item["enable"].get<bool>();
 
         channels.emplace_back(channel);
     }
@@ -54,4 +55,37 @@ std::vector<Channel> ChannelConfig::getChannelsSortedByWavelength() const {
 int ChannelConfig::getNumberOfChannels() const {
     return static_cast<int>(channels.size());
 }
+
+
+    bool ChannelConfig::loadChannelToFile(int channel_number_checkbox,bool enabled ,const std::string& filePath){
+    std::ifstream file(filePath);
+    if (!file.is_open()) {
+        spdlog::error("Failed to open JSON config file: {}", filePath);
+        return false;
+    }
+
+    json j;
+    try {
+        file >> j;
+    } catch (json::parse_error& e) {
+        spdlog::error("JSON parse error at byte {}: {}", e.byte, e.what());
+        return false;
+    }
+
+    if (!j.contains("channels") || !j["channels"].is_array()) {
+        spdlog::error("JSON does not contain 'channels' array.");
+        return false;
+    }
+
+    for (auto& item : j["channels"]) {
+        if (item["channel_number"].get<int>() == channel_number_checkbox) {
+            item["enable"] = enabled;
+            break;}
+    }
+
+    std::ofstream fileOut(filePath);
+    fileOut << std::setw(4) << j << std::endl;
+
+    spdlog::info("Updated enable value for channel {} in config.", channel_number_checkbox);
+    }
 

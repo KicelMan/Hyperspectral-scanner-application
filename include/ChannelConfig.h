@@ -11,6 +11,7 @@ struct Channel {
     int channel_number;
     double wavelength;
     int exposure_us;
+    bool enable;
 };
 
 class ChannelConfig {
@@ -19,7 +20,7 @@ public:
     bool loadFromFile(const std::string& filePath);
     std::vector<Channel> getChannelsSortedByWavelength() const;
     int getNumberOfChannels() const;
-
+    bool loadChannelToFile(int channel_number_checkbox, bool enabled, const std::string& filePath);
 private:
     std::vector<Channel> channels;
 };

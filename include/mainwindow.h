@@ -2,6 +2,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#define CONFIG_DIR "O:/Projects/Hyperspectral-scanner-application/config"
 
 #include <QMainWindow>
 #include <QLabel>
@@ -13,8 +14,9 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QAction>
-#include <QRadioButton>
 #include <QList>
+#include <QCheckBox>
+#include <QRadioButton>
 // #include <QtCharts/QChartView>
 // #include <QtCharts/QChart>
 // #include <QtCharts/QBarSeries>
@@ -104,6 +106,8 @@ private slots:
     void toggleSerialCameraDock(bool visible);
     void toggleHistogramDock(bool visible);
     void toggleLEDControlDock(bool visible);
+        void onAllChannelsCheckBoxToggled(bool checked);
+
 
 private:
     /**
@@ -177,6 +181,17 @@ private:
      */
     void captureImagesOnAllChannels(int captureMode);
 
+    /**
+     * @brief Обрабатывает сигнал смены состояния чекбокса канала.
+     * @param checked Состояние чекбокса (true - выбран, false - не выбран).
+     */
+    void onChannelCheckBoxToggled(bool checked);
+
+    /**
+     * @brief Обновляет состояние чекбокса канала.
+    */
+//    void onAllChannelsCheckBoxToggled();
+
    enum captureMode {
     NORMAL_CAPTURE_MODE = 1,
     WHITE_REF_CAPTURE_MODE  = 2,
@@ -222,12 +237,13 @@ private:
     QPushButton* captureDarkReferenceButton;
     QPushButton* turnOnButton;
     QPushButton* turnOffButton;
-    QSlider* exposureSlider;
-    QLabel* exposureLabel;
-    QSlider* gainSlider;
-    QLabel* gainLabel;
+        QSlider* exposureSlider;
+        QLabel* exposureLabel;
+        QSlider* gainSlider;
+        QLabel* gainLabel;
     QSlider* brightnessSlider;
 
+    QCheckBox* allChannelsCheckBox;
     // Dock Widgets
     QDockWidget* dockWidget_serialCamera;
     QDockWidget* dockWidget_LEDControl;
@@ -250,6 +266,7 @@ private:
     ImageGrabber* imageGrabber;
     std::unique_ptr<ChannelConfig> channelConfig;
     std::vector<Channel> sortedChannels;
+    std::vector<Channel> enabledChannels;
     std::vector<cv::Mat> capturedImages;
     CameraGUI cameraGUI;
     LEDController* ledController;
@@ -259,12 +276,19 @@ private:
     // Маппинг каналов
     QMap<int, int> channelMapping;
     QList<QRadioButton*> channelRadioButtons;
+    QList<QCheckBox*> channelCheckBoxes; ;
 
     // Таймер
     QTimer* videoTimer;
 
     //Путь сохранения изображений
     QString uniqueSavePath;
+
+
+    std::string configPath = CONFIG_DIR "/channel_config.json";
+
+
+    bool initCheckBoxes = true;
 };
 
 #endif // MAINWINDOW_H
