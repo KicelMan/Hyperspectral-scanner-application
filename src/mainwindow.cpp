@@ -312,7 +312,6 @@ void MainWindow::createSerialCameraDockWidget()
     serialPortLayout2->addWidget(disconnectSerialPortButton);
 
     QVBoxLayout *serialPortVerticalLayout = new QVBoxLayout();
-    serialPortVerticalLayout->addLayout(serialPortLayout1);
     serialPortVerticalLayout->addLayout(serialPortLayout2);
     layoutSerialCamera->addLayout(serialPortVerticalLayout);
 
@@ -687,7 +686,7 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
         // QMessageBox::critical(this, "Ошибка", "Не удалось загрузить конфигурацию каналов.");
         spdlog::error("Failed to load channel configuration from {}", configPath);
     }
-    sortedChannels.clear();
+    sortedChannels = {};
     sortedChannels = channelConfig->getChannelsSortedByWavelength();
     // Проверка подключения камеры
     if (!cameraGUI.isConnected())
@@ -715,7 +714,7 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
     }
 
     // Очистка ранее захваченных изображений
-    capturedImages.clear();
+    capturedImages= {};
     // Создаем вектор только включенных каналов
     std::vector<Channel> enabledChannels = {};
     for (const auto &channel : sortedChannels)

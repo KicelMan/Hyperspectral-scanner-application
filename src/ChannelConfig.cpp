@@ -6,6 +6,8 @@
 using json = nlohmann::json;
 
 bool ChannelConfig::loadFromFile(const std::string& filePath) {
+            channels={};
+
     std::ifstream file(filePath);
     if (!file.is_open()) {
         spdlog::error("Failed to open JSON config file: {}", filePath);

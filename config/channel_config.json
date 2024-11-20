@@ -20,7 +20,7 @@
         },
         {
             "channel_number": 3,
-            "enable": true,
+            "enable": false,
             "exposure_us": 5400,
             "wavelength": 457.5
         },
@@ -32,7 +32,7 @@
         },
         {
             "channel_number": 5,
-            "enable": false,
+            "enable": true,
             "exposure_us": 10000,
             "wavelength": 502.5
         },
@@ -44,13 +44,13 @@
         },
         {
             "channel_number": 7,
-            "enable": true,
+            "enable": false,
             "exposure_us": 1560,
             "wavelength": 615
         },
         {
             "channel_number": 8,
-            "enable": false,
+            "enable": true,
             "exposure_us": 1400,
             "wavelength": 645
         },
