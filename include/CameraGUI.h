@@ -36,6 +36,7 @@ public:
 
 private:
     void setMono8Format();
+    void setMono12Format();
 
     CInstantCamera camera;
     bool connected;

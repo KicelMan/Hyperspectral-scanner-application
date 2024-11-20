@@ -304,6 +304,8 @@ void MainWindow::createSerialCameraDockWidget()
     serialPortComboBox = new QComboBox();
     serialPortLayout1->addWidget(updateSerialPortsButton);
     serialPortLayout1->addWidget(serialPortComboBox);
+    layoutSerialCamera->addLayout(serialPortLayout1);
+
 
     QHBoxLayout *serialPortLayout2 = new QHBoxLayout();
     connectSerialPortButton = new QPushButton(tr("Connect Serial Port"));
@@ -610,7 +612,23 @@ void MainWindow::handleFrameCaptured(const cv::Mat &frame)
 
 void MainWindow::updateLabelWithImage(const cv::Mat &mat)
 {
-    QPixmap pixmap = MatToPixmap(mat);
+
+    // Нормализуем изображение для отображения, если оно не в 8-битном формате
+    cv::Mat chToDisplay;
+
+    if (mat.type() != CV_8UC1) {
+        cv::normalize(mat, chToDisplay, 0, 255, cv::NORM_MINMAX, CV_8UC1);
+    } else {
+        chToDisplay = mat;
+    }
+
+    // Конвертируем изображение в формат QImage для отображения в QGraphicsView
+    QImage qImage(chToDisplay.data, chToDisplay.cols, chToDisplay.rows, chToDisplay.step, QImage::Format_Grayscale8);
+    QPixmap pixmap = QPixmap::fromImage(qImage);
+
+
+
+    // QPixmap pixmap = MatToPixmap(mat);
     if (!pixmap.isNull())
     {
         photoLabel->setPixmap(pixmap.scaled(photoLabel->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
@@ -638,12 +656,24 @@ QPixmap MainWindow::MatToPixmap(const cv::Mat &src)
 
 void MainWindow::updateHistogram(const cv::Mat &image)
 {
+    
+    // Нормализуем изображение для отображения, если оно не в 8-битном формате
+    cv::Mat chToHist;
+
+    if (image.type() != CV_8UC1) {
+        cv::normalize(image, chToHist, 0, 255, cv::NORM_MINMAX, CV_8UC1);
+    } else {
+        chToHist = image;
+    }
+
+   
+
     // Конвертация в оттенки серого, если необходимо
     cv::Mat grayImage;
-    if (image.channels() == 3)
-        cv::cvtColor(image, grayImage, cv::COLOR_BGR2GRAY);
+    if (chToHist.channels() == 3)
+        cv::cvtColor(chToHist, grayImage, cv::COLOR_BGR2GRAY);
     else
-        grayImage = image.clone();
+        grayImage = chToHist.clone();
 
     // Вычисление гистограммы
     int histSize = 256;

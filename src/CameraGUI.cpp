@@ -40,7 +40,7 @@ bool CameraGUI::connectToCamera(const std::string& cameraName) {
             camera.Attach(factory.CreateDevice(device));
             camera.Open();
             connected = true;
-            setMono8Format();
+            setMono12Format();
             // spdlog::info("Connected to camera: {}", cameraName);
             return true;
         }
@@ -57,6 +57,16 @@ void CameraGUI::setMono8Format() {
         spdlog::info("Set pixel format to Mono8.");
     } else {
         spdlog::warn("Failed to set pixel format to Mono8.");
+    }
+}
+void CameraGUI::setMono12Format() {
+    GenApi::INodeMap& nodeMap = camera.GetNodeMap();
+    GenApi::CEnumerationPtr pixelFormat(nodeMap.GetNode("PixelFormat"));
+    if (GenApi::IsAvailable(pixelFormat) && GenApi::IsWritable(pixelFormat)) {
+        pixelFormat->FromString("Mono12");
+        spdlog::info("Set pixel format to Mono12.");
+    } else {
+        spdlog::warn("Failed to set pixel format to Mono12.");
     }
 }
 
@@ -81,7 +91,7 @@ cv::Mat CameraGUI::captureImage() {
     if (ptrGrabResult->GrabSucceeded()) {
         cv::Mat image(ptrGrabResult->GetHeight(),
                       ptrGrabResult->GetWidth(),
-                      CV_8UC1,
+                      CV_16UC1,
                       ptrGrabResult->GetBuffer());
         camera.StopGrabbing();
         return image.clone();
@@ -122,7 +132,7 @@ cv::Mat CameraGUI::retrieveImage() {
     if (ptrGrabResult->GrabSucceeded()) {
         cv::Mat image(ptrGrabResult->GetHeight(),
                       ptrGrabResult->GetWidth(),
-                      CV_8UC1,
+                      CV_16UC1,
                       ptrGrabResult->GetBuffer());
         return image.clone();
     } else {
