@@ -53,6 +53,8 @@ src/SerialPortManager.cpp
 src/LEDController.cpp           # Добавлено
 src/RawImageWriter.cpp          # Добавлено
 src/HdrFileWriter.cpp   
+src/DriftAnalyzer.cpp 
+src/DriftWindow.cpp   
 
 
 )
@@ -68,6 +70,8 @@ include/SerialPortManager.h
 include/LEDController.h
 include/RawImageWriter.h
 include/HdrFileWriter.h
+include/DriftWindow.h
+include/DriftAnalyzer.h
 
         # Добавлено
 

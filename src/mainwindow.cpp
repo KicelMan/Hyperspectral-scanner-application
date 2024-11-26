@@ -188,6 +188,12 @@ void MainWindow::setupConnections()
     {
         connect(checkBox, &QCheckBox::toggled, this, &MainWindow::onChannelCheckBoxToggled);
     }
+
+
+
+
+        connect(analyzeDriftButton, &QPushButton::clicked, this, &MainWindow::onAnalyzeDriftButtonClicked);
+
 }
 
 void MainWindow::onAllChannelsCheckBoxToggled(bool checked)
@@ -294,6 +300,13 @@ void MainWindow::createSerialCameraDockWidget()
     cameraVerticalLayout->addLayout(cameraLayout1);
     cameraVerticalLayout->addLayout(cameraLayout2);
     layoutSerialCamera->addLayout(cameraVerticalLayout);
+
+
+
+   analyzeDriftButton = new QPushButton(tr("Analyze Drift"));
+  layoutSerialCamera->addWidget(analyzeDriftButton);
+
+
 
     // Небольшой отступ
     // layoutSerialCamera->addSpacing(10);
@@ -1040,4 +1053,43 @@ void MainWindow::toggleHistogramDock(bool visible)
 void MainWindow::toggleLEDControlDock(bool visible)
 {
     dockWidget_LEDControl->setVisible(visible);
+}
+
+
+
+
+
+
+
+void MainWindow::onAnalyzeDriftButtonClicked() {
+    if (capturedImages.empty()) {
+        QMessageBox::warning(this, "No Images", "No images captured to analyze.");
+        return;
+    }
+
+    std::vector<cv::Mat> Images;
+    for (const auto& image : capturedImages) {
+        cv::Mat normalizedImage;
+        cv::normalize(image, normalizedImage, 0, 255, cv::NORM_MINMAX, CV_8UC1);
+        Images.push_back(normalizedImage);
+    }
+
+    DriftAnalyzer analyzer;
+    cv::Size patternSize(14, 9); // Размер шахматной доски
+
+    // Анализ дрифта
+    std::vector<double> drifts = analyzer.analyzeDrift(Images, patternSize);
+
+    // Проверяем, есть ли корректные результаты
+    if (drifts.empty() || drifts[0] == -1) {
+        QMessageBox::warning(this, "Analysis Failed", "Chessboard corners not found in the reference image.");
+        return;
+    }
+
+    // Создаём окно DriftWindow и передаём данные
+    DriftWindow* driftWindow = new DriftWindow(this);
+    driftWindow->setDriftData(drifts, analyzer.getDetailedDrift(), Images, patternSize);
+    driftWindow->exec();
+
+    delete driftWindow;
 }

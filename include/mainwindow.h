@@ -45,6 +45,10 @@
 #include "SerialPortManager.h"
 #include "Logger.h"
 
+
+
+#include "DriftWindow.h"
+#include "DriftAnalyzer.h"
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -106,8 +110,10 @@ private slots:
     void toggleSerialCameraDock(bool visible);
     void toggleHistogramDock(bool visible);
     void toggleLEDControlDock(bool visible);
-        void onAllChannelsCheckBoxToggled(bool checked);
-
+    void onAllChannelsCheckBoxToggled(bool checked);
+    // Анализатор сдвига краев 
+    // void onAnalyzeDriftClicked();
+        void onAnalyzeDriftButtonClicked();
 
 private:
     /**
@@ -218,7 +224,6 @@ private:
 
 
 
-
     // UI компоненты
     QLabel* photoLabel;
     QComboBox* cameraComboBox;
@@ -289,6 +294,11 @@ private:
 
 
     bool initCheckBoxes = true;
+
+
+
+
+    QPushButton* analyzeDriftButton;
 };
 
 #endif // MAINWINDOW_H
