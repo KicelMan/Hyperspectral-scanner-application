@@ -795,7 +795,7 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
             break;
         }
 
-        exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us));
+        exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us*1.4));
         QApplication::processEvents(); // Обработка событий Qt
 
         // Ожидание стабилизации освещения
@@ -1061,35 +1061,84 @@ void MainWindow::toggleLEDControlDock(bool visible)
 
 
 
+// void MainWindow::onAnalyzeDriftButtonClicked() {
+//     if (capturedImages.empty()) {
+//         QMessageBox::warning(this, "No Images", "No images captured to analyze.");
+//         return;
+//     }
+
+//     std::vector<cv::Mat> Images;
+//     for (const auto& image : capturedImages) {
+//         cv::Mat normalizedImage;
+//         cv::normalize(image, normalizedImage, 0, 255, cv::NORM_MINMAX, CV_8UC1);
+//         Images.push_back(normalizedImage);
+//     }
+
+//     DriftAnalyzer analyzer;
+//     cv::Size patternSize(14, 9); // Размер шахматной доски
+
+//     // Анализ дрифта
+//     std::vector<double> drifts = analyzer.analyzeDrift(Images, patternSize);
+
+//     // Проверяем, есть ли корректные результаты
+//     if (drifts.empty() || drifts[0] == -1) {
+//         QMessageBox::warning(this, "Analysis Failed", "Chessboard corners not found in the reference image.");
+//         return;
+//     }
+
+//     // Создаём окно DriftWindow и передаём данные
+//     DriftWindow* driftWindow = new DriftWindow(this);
+//     driftWindow->setDriftData(drifts, analyzer.getDetailedDrift(), Images, patternSize);
+//     driftWindow->exec();
+
+//     delete driftWindow;
+// }
+
 void MainWindow::onAnalyzeDriftButtonClicked() {
+    // Проверяем, есть ли изображения
     if (capturedImages.empty()) {
         QMessageBox::warning(this, "No Images", "No images captured to analyze.");
         return;
     }
 
-    std::vector<cv::Mat> Images;
+    // Нормализуем изображения
+    std::vector<cv::Mat> normalizedImages;
     for (const auto& image : capturedImages) {
+        if (image.empty()) continue; // Пропускаем пустые изображения
         cv::Mat normalizedImage;
         cv::normalize(image, normalizedImage, 0, 255, cv::NORM_MINMAX, CV_8UC1);
-        Images.push_back(normalizedImage);
+        normalizedImages.push_back(normalizedImage);
+    }
+
+    // Проверяем, что после нормализации есть данные
+    if (normalizedImages.empty()) {
+        QMessageBox::warning(this, "No Valid Images", "No valid images found for analysis.");
+        return;
     }
 
     DriftAnalyzer analyzer;
     cv::Size patternSize(14, 9); // Размер шахматной доски
 
     // Анализ дрифта
-    std::vector<double> drifts = analyzer.analyzeDrift(Images, patternSize);
+    std::vector<double> drifts = analyzer.analyzeDrift(normalizedImages, patternSize);
 
-    // Проверяем, есть ли корректные результаты
+    // Проверяем, найдены ли углы на эталонном изображении
     if (drifts.empty() || drifts[0] == -1) {
         QMessageBox::warning(this, "Analysis Failed", "Chessboard corners not found in the reference image.");
         return;
     }
 
+    // Проверяем, найдены ли углы на остальных изображениях
+    bool allChannelsValid = std::all_of(drifts.begin(), drifts.end(), [](double d) { return d != -1; });
+    if (!allChannelsValid) {
+        QMessageBox::warning(this, "Partial Analysis", "Corners were not found in some channels. Results may be incomplete.");
+    }
+
     // Создаём окно DriftWindow и передаём данные
     DriftWindow* driftWindow = new DriftWindow(this);
-    driftWindow->setDriftData(drifts, analyzer.getDetailedDrift(), Images, patternSize);
+    driftWindow->setDriftData(normalizedImages, patternSize);
     driftWindow->exec();
 
     delete driftWindow;
 }
+

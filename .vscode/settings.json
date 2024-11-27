@@ -116,6 +116,7 @@
         "qserialportinfo": "cpp",
         "q3dsurface": "cpp",
         "qvalueaxis": "cpp",
-        "qabstractaxis": "cpp"
+        "qabstractaxis": "cpp",
+        "qfile": "cpp"
     }
 }
