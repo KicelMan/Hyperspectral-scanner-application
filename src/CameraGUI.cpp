@@ -40,7 +40,7 @@ bool CameraGUI::connectToCamera(const std::string& cameraName) {
             camera.Attach(factory.CreateDevice(device));
             camera.Open();
             connected = true;
-            setMono12Format();
+            setMono8Format();
             // spdlog::info("Connected to camera: {}", cameraName);
             return true;
         }
@@ -91,7 +91,7 @@ cv::Mat CameraGUI::captureImage() {
     if (ptrGrabResult->GrabSucceeded()) {
         cv::Mat image(ptrGrabResult->GetHeight(),
                       ptrGrabResult->GetWidth(),
-                      CV_16UC1,
+                      CV_8UC1,
                       ptrGrabResult->GetBuffer());
         camera.StopGrabbing();
         return image.clone();
@@ -132,7 +132,7 @@ cv::Mat CameraGUI::retrieveImage() {
     if (ptrGrabResult->GrabSucceeded()) {
         cv::Mat image(ptrGrabResult->GetHeight(),
                       ptrGrabResult->GetWidth(),
-                      CV_16UC1,
+                      CV_8UC1,
                       ptrGrabResult->GetBuffer());
         return image.clone();
     } else {

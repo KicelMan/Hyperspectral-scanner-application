@@ -127,6 +127,7 @@ void MainWindow::setupConnections()
     connect(stopButton, &QPushButton::clicked, this, &MainWindow::onStopButtonClicked);
     connect(captureAllChannelsButton, &QPushButton::clicked, this, &MainWindow::onCaptureAllChannelsButtonClicked);
     connect(captureDarkReferenceButton, &QPushButton::clicked, this, &MainWindow::onCaptureDarkReferenceButtonClicked);
+    connect(takeStatButton, &QPushButton::clicked, this, &MainWindow::onTakeStatButtonClicked);
     connect(captureWhiteReferenceButton, &QPushButton::clicked, this, &MainWindow::onCaptureWhiteReferenceButtonClicked);
 
     // Подключение сигналов кнопок последовательного порта
@@ -373,11 +374,13 @@ void MainWindow::createSerialCameraDockWidget()
     // Кнопки захвата
     captureAllChannelsButton = new QPushButton(tr("Capture Images on All Channels"));
     captureDarkReferenceButton = new QPushButton(tr("Capture Dark Reference"));
+    takeStatButton = new QPushButton(tr("Take Stat"));
     captureWhiteReferenceButton = new QPushButton(tr("Capture White Reference"));
 
     layoutSerialCamera->addWidget(captureAllChannelsButton);
     layoutSerialCamera->addWidget(captureDarkReferenceButton);
     layoutSerialCamera->addWidget(captureWhiteReferenceButton);
+    layoutSerialCamera->addWidget(takeStatButton);
 
     widgetSerialCamera->setLayout(layoutSerialCamera);
     dockWidget_serialCamera->setWidget(widgetSerialCamera);
@@ -724,6 +727,14 @@ void MainWindow::onCaptureWhiteReferenceButtonClicked()
 
 void MainWindow::captureImagesOnAllChannels(int captureMode)
 {
+    if (imageGrabber->isRunning())
+    {
+        spdlog::warn("ImageGrabber is already running. Stopping it.");
+        imageGrabber->stop();
+        imageGrabber->wait();
+    }
+
+    
  if (!channelConfig->loadFromFile(configPath))
     {
         // QMessageBox::critical(this, "Ошибка", "Не удалось загрузить конфигурацию каналов.");
@@ -795,11 +806,15 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
             break;
         }
 
-        exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us*1.4));
+        // exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us));
+        
+        double exposureSliderValue = exposureToSliderValue(channel.exposure_us);
+        exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us));
+        exposureSlider->setValue(static_cast<int>(exposureSliderValue)); // Установка значения слайдера освещением->
         QApplication::processEvents(); // Обработка событий Qt
 
         // Ожидание стабилизации освещения
-        QThread::msleep(50);
+        QThread::msleep(channel.exposure_us/1000+150);
 
         // Захват изображения
         cv::Mat capturedImage = cameraGUI.captureImage();
@@ -826,7 +841,7 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
         QApplication::processEvents();
 
         // Ожидание перед переключением на следующий канал
-        QThread::msleep(50);
+        QThread::msleep(channel.exposure_us/1000+150);
     }
 
     // Создание уникального имени для изображения на основе текущего времени
@@ -1123,22 +1138,40 @@ void MainWindow::onAnalyzeDriftButtonClicked() {
     std::vector<double> drifts = analyzer.analyzeDrift(normalizedImages, patternSize);
 
     // Проверяем, найдены ли углы на эталонном изображении
-    if (drifts.empty() || drifts[0] == -1) {
-        QMessageBox::warning(this, "Analysis Failed", "Chessboard corners not found in the reference image.");
+    if (drifts.empty() || drifts[8] == -1) {
+        // QMessageBox::warning(this, "Analysis Failed", "Chessboard corners not found in the reference image.");
         return;
     }
 
     // Проверяем, найдены ли углы на остальных изображениях
     bool allChannelsValid = std::all_of(drifts.begin(), drifts.end(), [](double d) { return d != -1; });
     if (!allChannelsValid) {
-        QMessageBox::warning(this, "Partial Analysis", "Corners were not found in some channels. Results may be incomplete.");
+        // QMessageBox::warning(this, "Partial Analysis", "Corners were not found in some channels. Results may be incomplete.");
     }
 
     // Создаём окно DriftWindow и передаём данные
     DriftWindow* driftWindow = new DriftWindow(this);
     driftWindow->setDriftData(normalizedImages, patternSize);
-    driftWindow->exec();
+
+
+    QThread::sleep(2);
+    driftWindow->onExportToCSV();
+
+    // driftWindow->exec();
+
+    /////////////////
 
     delete driftWindow;
 }
 
+void MainWindow::onTakeStatButtonClicked(){
+    for (int i = 0; i < 100; ++i) {
+        onCaptureAllChannelsButtonClicked();
+        QThread::sleep(15+3);
+        onAnalyzeDriftButtonClicked();
+        QThread::sleep(20+3);
+        
+    }
+    QMessageBox::information(this, "Success", "All done!");
+    spdlog::info("Stat taken. Drift analyzed.");
+}

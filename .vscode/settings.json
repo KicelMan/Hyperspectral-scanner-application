@@ -117,6 +117,7 @@
         "q3dsurface": "cpp",
         "qvalueaxis": "cpp",
         "qabstractaxis": "cpp",
-        "qfile": "cpp"
+        "qfile": "cpp",
+        "qvboxlayout": "cpp"
     }
 }

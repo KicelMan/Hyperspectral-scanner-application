@@ -2,122 +2,122 @@
     "channels": [
         {
             "channel_number": 0,
-            "enable": false,
+            "enable": true,
             "exposure_us": 1000,
             "wavelength": 377.5
         },
         {
             "channel_number": 1,
-            "enable": false,
-            "exposure_us": 130000,
+            "enable": true,
+            "exposure_us": 20000,
             "wavelength": 402.5
         },
         {
             "channel_number": 2,
-            "enable": false,
-            "exposure_us": 15000,
+            "enable": true,
+            "exposure_us": 5000,
             "wavelength": 420
         },
         {
             "channel_number": 3,
             "enable": true,
-            "exposure_us": 5400,
+            "exposure_us": 2000,
             "wavelength": 457.5
         },
         {
             "channel_number": 4,
             "enable": true,
-            "exposure_us": 5500,
+            "exposure_us": 2000,
             "wavelength": 475
         },
         {
             "channel_number": 5,
-            "enable": true,
-            "exposure_us": 10000,
+            "enable": false,
+            "exposure_us": 7000,
             "wavelength": 502.5
         },
         {
             "channel_number": 6,
-            "enable": true,
-            "exposure_us": 6800,
+            "enable": false,
+            "exposure_us": 100,
             "wavelength": 590
         },
         {
             "channel_number": 7,
-            "enable": true,
-            "exposure_us": 1560,
+            "enable": false,
+            "exposure_us": 100,
             "wavelength": 615
         },
         {
             "channel_number": 8,
-            "enable": true,
-            "exposure_us": 1400,
+            "enable": false,
+            "exposure_us": 100,
             "wavelength": 645
         },
         {
             "channel_number": 9,
-            "enable": true,
-            "exposure_us": 2000,
+            "enable": false,
+            "exposure_us": 100,
             "wavelength": 682.5
         },
         {
             "channel_number": 10,
-            "enable": true,
-            "exposure_us": 2600,
+            "enable": false,
+            "exposure_us": 3500,
             "wavelength": 702.5
         },
         {
             "channel_number": 11,
-            "enable": true,
-            "exposure_us": 2400,
+            "enable": false,
+            "exposure_us": 1500,
             "wavelength": 730
         },
         {
             "channel_number": 12,
-            "enable": true,
+            "enable": false,
             "exposure_us": 3000,
             "wavelength": 752.5
         },
         {
             "channel_number": 13,
             "enable": false,
-            "exposure_us": 1000,
+            "exposure_us": 4500,
             "wavelength": 782.5
         },
         {
             "channel_number": 14,
             "enable": false,
-            "exposure_us": 4500,
+            "exposure_us": 5000,
             "wavelength": 807.5
         },
         {
             "channel_number": 15,
-            "enable": true,
-            "exposure_us": 7000,
+            "enable": false,
+            "exposure_us": 6000,
             "wavelength": 832.5
         },
         {
             "channel_number": 16,
             "enable": false,
-            "exposure_us": 1000,
+            "exposure_us": 7000,
             "wavelength": 862.5
         },
         {
             "channel_number": 17,
-            "enable": true,
-            "exposure_us": 10000,
+            "enable": false,
+            "exposure_us": 8000,
             "wavelength": 882.5
         },
         {
             "channel_number": 18,
             "enable": false,
-            "exposure_us": 20000,
+            "exposure_us": 9000,
             "wavelength": 922.5
         },
         {
             "channel_number": 19,
             "enable": false,
-            "exposure_us": 60000,
+            "exposure_us": 10000,
             "wavelength": 972.5
         }
     ]

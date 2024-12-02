@@ -89,6 +89,7 @@ private slots:
     void onCaptureAllChannelsButtonClicked();
     void onCaptureWhiteReferenceButtonClicked();
     void onCaptureDarkReferenceButtonClicked();
+    void onTakeStatButtonClicked();
     void handleFrameCaptured(const cv::Mat& frame);
 
     // Слоты для управления последовательным портом
@@ -240,6 +241,7 @@ private:
     QPushButton* captureAllChannelsButton;
     QPushButton* captureWhiteReferenceButton;
     QPushButton* captureDarkReferenceButton;
+    QPushButton* takeStatButton;
     QPushButton* turnOnButton;
     QPushButton* turnOffButton;
         QSlider* exposureSlider;

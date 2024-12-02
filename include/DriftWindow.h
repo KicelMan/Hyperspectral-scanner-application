@@ -275,7 +275,7 @@ public:
 
     void setDriftData(const std::vector<cv::Mat>& images, const cv::Size& patternSize);
 
-private slots:
+public slots:
     void onImageSliderChanged(int value);
     void onExportToCSV();
 
