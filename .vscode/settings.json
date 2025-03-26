@@ -118,6 +118,8 @@
         "qvalueaxis": "cpp",
         "qabstractaxis": "cpp",
         "qfile": "cpp",
-        "qvboxlayout": "cpp"
+        "qvboxlayout": "cpp",
+        "qdatetime": "cpp",
+        "qthread": "cpp"
     }
 }

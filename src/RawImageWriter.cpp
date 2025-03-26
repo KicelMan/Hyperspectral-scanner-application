@@ -45,9 +45,29 @@ bool RawImageWriter::writeRaw(const std::vector<cv::Mat>& images, const QString&
         return false;
     }
 
+
+
     outFile.write(reinterpret_cast<const char*>(hyperspectralImage.data), hyperspectralImage.total() * hyperspectralImage.elemSize());
     outFile.close();
 
+
+
     spdlog::info("RAW-файл успешно сохранен по пути {}", rawFilePath.toStdString());
+
+
+
+
+//tif
+ QString tiffFilePath = outputPath + ".tif";
+    std::vector<int> compression_params = {cv::IMWRITE_TIFF_COMPRESSION, 1}; // Без сжатия
+
+    if (!cv::imwrite(tiffFilePath.toStdString(), hyperspectralImage, compression_params)) {
+        spdlog::error("Ошибка при сохранении TIFF-файла: {}", tiffFilePath.toStdString());
+        return false;
+    }
+
+    spdlog::info("TIFF-файл успешно сохранен: {}", tiffFilePath.toStdString());
+
+
     return true;
 }

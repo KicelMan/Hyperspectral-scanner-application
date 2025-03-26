@@ -37,7 +37,8 @@ public:
 private:
     void setMono8Format();
     void setMono12Format();
-
+    void setBayerRG8Format();
+    void listSupportedPixelFormats();
     CInstantCamera camera;
     bool connected;
 };

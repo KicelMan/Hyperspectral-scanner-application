@@ -36,7 +36,6 @@ FetchContent_MakeAvailable(spdlog)
 # Подключение Qt и OpenCV
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Charts SerialPort DataVisualization Concurrent )
 
-
 find_package(OpenCV REQUIRED)
 
 # Указание исходников и UI файлов (теперь mainwindow.ui находится в resources/)

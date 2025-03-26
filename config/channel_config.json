@@ -9,115 +9,115 @@
         {
             "channel_number": 1,
             "enable": true,
-            "exposure_us": 20000,
+            "exposure_us": 218276,
             "wavelength": 402.5
         },
         {
             "channel_number": 2,
             "enable": true,
-            "exposure_us": 5000,
+            "exposure_us": 26109,
             "wavelength": 420
         },
         {
             "channel_number": 3,
             "enable": true,
-            "exposure_us": 2000,
+            "exposure_us": 9478,
             "wavelength": 457.5
         },
         {
             "channel_number": 4,
             "enable": true,
-            "exposure_us": 2000,
+            "exposure_us": 10076,
             "wavelength": 475
         },
         {
             "channel_number": 5,
-            "enable": false,
-            "exposure_us": 7000,
+            "enable": true,
+            "exposure_us": 24985,
             "wavelength": 502.5
         },
         {
             "channel_number": 6,
-            "enable": false,
-            "exposure_us": 100,
+            "enable": true,
+            "exposure_us": 14090,
             "wavelength": 590
         },
         {
             "channel_number": 7,
-            "enable": false,
-            "exposure_us": 100,
+            "enable": true,
+            "exposure_us": 3757,
             "wavelength": 615
         },
         {
             "channel_number": 8,
-            "enable": false,
-            "exposure_us": 100,
+            "enable": true,
+            "exposure_us": 2760,
             "wavelength": 645
         },
         {
             "channel_number": 9,
-            "enable": false,
-            "exposure_us": 100,
+            "enable": true,
+            "exposure_us": 3757,
             "wavelength": 682.5
         },
         {
             "channel_number": 10,
-            "enable": false,
-            "exposure_us": 3500,
+            "enable": true,
+            "exposure_us": 4683,
             "wavelength": 702.5
         },
         {
             "channel_number": 11,
-            "enable": false,
-            "exposure_us": 1500,
+            "enable": true,
+            "exposure_us": 4288,
             "wavelength": 730
         },
         {
             "channel_number": 12,
-            "enable": false,
-            "exposure_us": 3000,
+            "enable": true,
+            "exposure_us": 4894,
             "wavelength": 752.5
         },
         {
             "channel_number": 13,
-            "enable": false,
-            "exposure_us": 4500,
+            "enable": true,
+            "exposure_us": 1000,
             "wavelength": 782.5
         },
         {
             "channel_number": 14,
-            "enable": false,
-            "exposure_us": 5000,
+            "enable": true,
+            "exposure_us": 8678,
             "wavelength": 807.5
         },
         {
             "channel_number": 15,
-            "enable": false,
-            "exposure_us": 6000,
+            "enable": true,
+            "exposure_us": 11813,
             "wavelength": 832.5
         },
         {
             "channel_number": 16,
-            "enable": false,
-            "exposure_us": 7000,
+            "enable": true,
+            "exposure_us": 1000,
             "wavelength": 862.5
         },
         {
             "channel_number": 17,
-            "enable": false,
-            "exposure_us": 8000,
+            "enable": true,
+            "exposure_us": 20046,
             "wavelength": 882.5
         },
         {
             "channel_number": 18,
-            "enable": false,
-            "exposure_us": 9000,
+            "enable": true,
+            "exposure_us": 36808,
             "wavelength": 922.5
         },
         {
             "channel_number": 19,
-            "enable": false,
-            "exposure_us": 10000,
+            "enable": true,
+            "exposure_us": 113173,
             "wavelength": 972.5
         }
     ]

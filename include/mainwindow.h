@@ -2,7 +2,8 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#define CONFIG_DIR "O:/Projects/Hyperspectral-scanner-application/config"
+// #define CONFIG_DIR "O:/Projects/Hyperspectral-scanner-application/config"
+#define CONFIG_DIR "/config"
 
 #include <QMainWindow>
 #include <QLabel>
@@ -33,6 +34,8 @@
 #include <QMessageBox>
 #include <opencv2/opencv.hpp>
 
+
+#include <qdir.h>
 // Включение новых модулей
 #include "LEDController.h"
 #include "RawImageWriter.h"
@@ -292,13 +295,19 @@ private:
     QString uniqueSavePath;
 
 
-    std::string configPath = CONFIG_DIR "/channel_config.json";
+
+
+   
+
+
+    // std::string configPath = CONFIG_DIR "/channel_config.json";
 
 
     bool initCheckBoxes = true;
 
 
 
+std::string configPath = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation).toStdString();
 
     QPushButton* analyzeDriftButton;
 };

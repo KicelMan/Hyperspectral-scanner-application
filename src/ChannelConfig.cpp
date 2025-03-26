@@ -1,16 +1,31 @@
 #include "ChannelConfig.h"
 #include <iostream>
 #include <spdlog/spdlog.h>
-
+#include <qdir.h>
 // Для удобства использования
 using json = nlohmann::json;
 
 bool ChannelConfig::loadFromFile(const std::string& filePath) {
-            channels={};
 
-    std::ifstream file(filePath);
+
+    QDir dir;
+   
+    if (!dir.exists(QString::fromStdString(filePath))) {
+        if (!dir.mkpath(QString::fromStdString(filePath))) {
+            spdlog::error("Failed to create a folder for saving images.");
+            // QMessageBox::critical(this, "Error", "Failed to create a folder for saving images.");
+            return false;
+        }
+    }
+
+
+
+            channels={};
+std::string cfgPath  = filePath + "/channel_config.json";
+
+    std::ifstream file(cfgPath);
     if (!file.is_open()) {
-        spdlog::error("Failed to open JSON config file: {}", filePath);
+        spdlog::error("Failed to open JSON config file: {}", cfgPath);
         return false;
     }
 
@@ -89,5 +104,6 @@ int ChannelConfig::getNumberOfChannels() const {
     fileOut << std::setw(4) << j << std::endl;
 
     spdlog::info("Updated enable value for channel {} in config.", channel_number_checkbox);
-    }
+}
+
 

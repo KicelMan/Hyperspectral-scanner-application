@@ -12,9 +12,10 @@
 #include <QDateTime>
 #include <QThread>
 
-#define CONFIG_DIR "O:/Projects/Hyperspectral-scanner-application/config"
+// #define CONFIG_DIR "O:/Projects/Hyperspectral-scanner-application/config"
 
-    std::string configPath = CONFIG_DIR "/channel_config.json";
+    // std::string configPath = CONFIG_DIR "/channel_config.json";
+    std::string configPath = "channel_config.json";
 
 
 DriftWindow::DriftWindow(QWidget* parent) 
@@ -403,10 +404,17 @@ void DriftWindow::writeDriftDataToCSV(const QString& filename) {
         cols * (rows - 1),          // Нижний левый
         cols * rows - 1,            // Нижний правый
         cols / 2 + (rows / 2) * cols, // Центральный
-        cols / 2 + (rows / 2 - 1) * cols, // Центральный верхний
-        cols / 2 + (rows / 2 + 1) * cols, // Центральный нижний
-        cols / 2 - 1 + (rows / 2) * cols, // Центральный левый
-        cols / 2 + 1 + (rows / 2) * cols  // Центральный правый
+        cols / 2 + (rows / 2) * cols + 1, // Центральный правый
+        cols / 2 + (rows / 2) * cols - 1, // Центральный левый
+        cols / 2 + ((rows / 2) - 1) * cols, // Центральный верхний
+        cols / 2 + ((rows / 2) + 1) * cols, // Центральный нижний
+        cols / 2,                   // Верхний центральный
+        cols * (rows - 1) + cols / 2, // Нижний центральный
+        (cols / 2 - 1),             // Верхний левый крайний
+        (cols / 2 + 1),             // Верхний правый крайний
+        cols * (rows - 1) + (cols / 2 - 1), // Нижний левый крайний
+        cols * (rows - 1) + (cols / 2 + 1)  // Нижний правый крайний
+
     };
 
     // Проверяем, что индексы валидны

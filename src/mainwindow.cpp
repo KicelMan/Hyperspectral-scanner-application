@@ -36,6 +36,7 @@ MainWindow::MainWindow(QWidget *parent)
       hdrFileWriter(new HdrFileWriter())
 {
 
+
     if (!channelConfig->loadFromFile(configPath))
     {
         // QMessageBox::critical(this, "Ошибка", "Не удалось загрузить конфигурацию каналов.");
@@ -630,13 +631,14 @@ void MainWindow::updateLabelWithImage(const cv::Mat &mat)
 {
 
     // Нормализуем изображение для отображения, если оно не в 8-битном формате
-    cv::Mat chToDisplay;
+    // cv::Mat chToDisplay;
+    cv::Mat chToDisplay=mat;
 
-    if (mat.type() != CV_8UC1) {
-        cv::normalize(mat, chToDisplay, 0, 255, cv::NORM_MINMAX, CV_8UC1);
-    } else {
-        chToDisplay = mat;
-    }
+    // if (mat.type() != CV_8UC1) {
+        // cv::normalize(mat, chToDisplay, 0, 255, cv::NORM_MINMAX, CV_8UC1);
+    // } else {
+        // chToDisplay = mat;
+    // }
 
     // Конвертируем изображение в формат QImage для отображения в QGraphicsView
     QImage qImage(chToDisplay.data, chToDisplay.cols, chToDisplay.rows, chToDisplay.step, QImage::Format_Grayscale8);
@@ -676,11 +678,11 @@ void MainWindow::updateHistogram(const cv::Mat &image)
     // Нормализуем изображение для отображения, если оно не в 8-битном формате
     cv::Mat chToHist;
 
-    if (image.type() != CV_8UC1) {
+    // if (image.type() != CV_8UC1) {
         cv::normalize(image, chToHist, 0, 255, cv::NORM_MINMAX, CV_8UC1);
-    } else {
-        chToHist = image;
-    }
+    // } else {
+        // chToHist = image;
+    // }
 
    
 
@@ -732,9 +734,10 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
         spdlog::warn("ImageGrabber is already running. Stopping it.");
         imageGrabber->stop();
         imageGrabber->wait();
+        cameraGUI.stopGrabbing();
     }
 
-    
+
  if (!channelConfig->loadFromFile(configPath))
     {
         // QMessageBox::critical(this, "Ошибка", "Не удалось загрузить конфигурацию каналов.");
@@ -745,6 +748,8 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
     // Проверка подключения камеры
     if (!cameraGUI.isConnected())
     {
+                spdlog::warn("Camera is not connected.");
+
         // QMessageBox::warning(this, "Предупреждение", "Камера не подключена.");
         return;
     }
@@ -808,13 +813,31 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
 
         // exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us));
         
-        double exposureSliderValue = exposureToSliderValue(channel.exposure_us);
-        exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us));
-        exposureSlider->setValue(static_cast<int>(exposureSliderValue)); // Установка значения слайдера освещением->
-        QApplication::processEvents(); // Обработка событий Qt
+        // double exposureSliderValue = exposureToSliderValue(channel.exposure_us);
+        // exposureLabel->setText(QString("Exposure: %1 µs").arg(channel.exposure_us));
+        // exposureSlider->setValue(static_cast<int>(exposureSliderValue)); // Установка значения слайдера освещением->
+        // QApplication::processEvents(); // Обработка событий Qt
+cameraGUI.setExposure(channel.exposure_us);
+        bool exposureSet = false;
+for (int i = 0; i < 10; ++i){
+    double a = cameraGUI.getExposure();
+    if (a == channel.exposure_us){
+        exposureSet = true;
+        spdlog::info("Exposure successfully set to {}", channel.exposure_us);
+        break;
+    }
+    QThread::msleep(50); // Подождать 20 мс перед повторной проверкой
+if (!exposureSet){
+    spdlog::warn("Exposure not set correctly. Expected: {}, Got: {}", channel.exposure_us, cameraGUI.getExposure());
+}
+}
+
+
+
+
 
         // Ожидание стабилизации освещения
-        QThread::msleep(channel.exposure_us/1000+150);
+        // QThread::msleep(channel.exposure_us/1000+150);
 
         // Захват изображения
         cv::Mat capturedImage = cameraGUI.captureImage();
@@ -841,7 +864,7 @@ void MainWindow::captureImagesOnAllChannels(int captureMode)
         QApplication::processEvents();
 
         // Ожидание перед переключением на следующий канал
-        QThread::msleep(channel.exposure_us/1000+150);
+        QThread::msleep(100);
     }
 
     // Создание уникального имени для изображения на основе текущего времени
@@ -1120,8 +1143,8 @@ void MainWindow::onAnalyzeDriftButtonClicked() {
     std::vector<cv::Mat> normalizedImages;
     for (const auto& image : capturedImages) {
         if (image.empty()) continue; // Пропускаем пустые изображения
-        cv::Mat normalizedImage;
-        cv::normalize(image, normalizedImage, 0, 255, cv::NORM_MINMAX, CV_8UC1);
+        cv::Mat normalizedImage = image.clone();
+        // cv::normalize(image, normalizedImage, 0, 255, cv::NORM_MINMAX, CV_8UC1);
         normalizedImages.push_back(normalizedImage);
     }
 
@@ -1157,7 +1180,7 @@ void MainWindow::onAnalyzeDriftButtonClicked() {
     QThread::sleep(2);
     driftWindow->onExportToCSV();
 
-    // driftWindow->exec();
+    //  driftWindow->exec();
 
     /////////////////
 
@@ -1165,11 +1188,11 @@ void MainWindow::onAnalyzeDriftButtonClicked() {
 }
 
 void MainWindow::onTakeStatButtonClicked(){
-    for (int i = 0; i < 100; ++i) {
+    for (int i = 0; i < 1000; ++i) {
         onCaptureAllChannelsButtonClicked();
-        QThread::sleep(15+3);
+        QThread::sleep(10+3);
         onAnalyzeDriftButtonClicked();
-        QThread::sleep(20+3);
+        QThread::sleep(10+3);
         
     }
     QMessageBox::information(this, "Success", "All done!");
