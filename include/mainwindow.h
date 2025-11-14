@@ -49,6 +49,11 @@
 
 #include "DriftWindow.h"
 #include "DriftAnalyzer.h"
+
+
+class ChannelTesterDialog;
+
+
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -79,6 +84,8 @@ protected:
     void closeEvent(QCloseEvent* event) override;
 
 private slots:
+    void onOpenChannelTesterClicked();
+
     // Слоты для управления камерой
     void onCaptureButtonClicked();
     void onConnectButtonClicked();
@@ -116,6 +123,10 @@ private slots:
         void onAnalyzeDriftButtonClicked();
 
 private:
+
+    QPushButton* channelTesterButton = nullptr;
+    ChannelTesterDialog* channelTesterDialog = nullptr;
+
     /**
      * @brief Инициализирует пользовательский интерфейс.
      */

@@ -31,6 +31,10 @@ public:
      * @param brightness Значение яркости.
      */
     void setBrightness(int brightness);
+    void enableRaw(uint8_t realChannel, int brightness);
+    void disableRaw(uint8_t realChannel);
+
+
 
 signals:
     /**
@@ -52,6 +56,7 @@ private:
      * @param pwmValue PWM-значение (например, от 0 до 4095).
      */
     void sendPwmValueToChannel(uint8_t channelNumber, uint16_t pwmValue);
+
 
     SerialPortManager* serialPortManager; ///< Менеджер последовательного порта.
     QMap<int, int> channelMapping;         ///< Маппинг пользовательских каналов на реальные каналы.

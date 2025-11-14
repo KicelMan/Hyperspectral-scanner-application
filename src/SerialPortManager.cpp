@@ -53,7 +53,9 @@ void SerialPortManager::sendSerialData(const QByteArray& data) {
     if (serialPort->isOpen()) {
         serialPort->write(data);
         serialPort->flush();
-        spdlog::info("Data sent: {}", data.toStdString());
+        // spdlog::info("Data sent: {}", data.toStdString());
+        QString hex = data.toHex(' ').toUpper();
+        spdlog::info("Data sent ({} bytes): {}", data.size(), hex.toStdString());           
     }
 }
 

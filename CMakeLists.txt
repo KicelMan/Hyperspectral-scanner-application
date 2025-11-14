@@ -49,6 +49,7 @@ src/logger.cpp
 src/ImageGrabber.cpp
 src/ChannelConfig.cpp
 src/SerialPortManager.cpp
+src/ChannelTesterDialog.cpp
 
 src/LEDController.cpp           # Добавлено
 src/RawImageWriter.cpp          # Добавлено
@@ -72,6 +73,7 @@ include/RawImageWriter.h
 include/HdrFileWriter.h
 include/DriftWindow.h
 include/DriftAnalyzer.h
+include/ChannelTesterDialog.h
 
         # Добавлено
 

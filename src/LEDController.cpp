@@ -66,3 +66,20 @@ void LEDController::setBrightness(int brightness) {
     }
     spdlog::info("Установлена яркость всех каналов на {}", brightness);
 }
+
+
+
+void LEDController::enableRaw(uint8_t realChannel, int brightness)
+{
+    if (brightness < 0)   brightness = 0;
+    if (brightness > 4095) brightness = 4095;
+    sendPwmValueToChannel(realChannel, static_cast<uint16_t>(brightness));
+    emit channelEnabled(static_cast<int>(realChannel));
+}
+
+void LEDController::disableRaw(uint8_t realChannel)
+{
+    sendPwmValueToChannel(realChannel, 0);
+    emit channelDisabled(static_cast<int>(realChannel));
+}
+

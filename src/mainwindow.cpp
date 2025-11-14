@@ -24,6 +24,7 @@
 
 // Спдлог для логирования
 #include <spdlog/spdlog.h>
+#include "ChannelTesterDialog.h"
 
 // Конструктор
 MainWindow::MainWindow(QWidget *parent)
@@ -118,6 +119,10 @@ void MainWindow::setupUI()
 
 void MainWindow::setupConnections()
 {
+
+    connect(channelTesterButton, &QPushButton::clicked,
+        this, &MainWindow::onOpenChannelTesterClicked);
+
     // Подключение сигналов кнопок камеры
     connect(updateCameraButton, &QPushButton::clicked, this, &MainWindow::updateCameraList);
     connect(connectButton, &QPushButton::clicked, this, &MainWindow::onConnectButtonClicked);
@@ -445,6 +450,9 @@ void MainWindow::createLEDControlDockWidget()
 
     widgetLEDControl->setLayout(layoutLEDControl);
     dockWidget_LEDControl->setWidget(widgetLEDControl);
+
+    channelTesterButton = new QPushButton(tr("Channel Tester (32)"));
+    layoutLEDControl->addWidget(channelTesterButton);
 }
 
 void MainWindow::createHistogramDockWidget()
@@ -1140,5 +1148,18 @@ void MainWindow::onAnalyzeDriftButtonClicked() {
     driftWindow->exec();
 
     delete driftWindow;
+    
+}
+
+
+
+void MainWindow::onOpenChannelTesterClicked()
+{
+    if (!ledController) return;
+    if (!channelTesterDialog)
+        channelTesterDialog = new ChannelTesterDialog(ledController, this);
+    channelTesterDialog->show();
+    channelTesterDialog->raise();
+    channelTesterDialog->activateWindow();
 }
 
